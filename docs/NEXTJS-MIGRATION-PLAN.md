@@ -146,6 +146,13 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - `import-legacy.mjs` fingerprints the old `renderDash` and CSV export too.
 - **New browser test**, run on both: `test_dashboard_keeps_the_chosen_period_between_tabs`. The tiles, charts, period and chart switches and CSV download were already covered.
 
+**Owner Menu tab → React + TypeScript (2026-11-30).**
+- `web/app/admin.html/Menu.tsx` draws the same dish cards: group label and kcal, "On the menu" and "Best seller" switches (saved at once, switched back if the save fails), the price box (saved when you leave it, as before, not on every key), and "Edit details" with "Saved ✓".
+- The search box and the group chips' row are still the old page's markup above the list: the component listens to the search box and draws the chips into that row. The old search code finds nothing of its own to hide, so it stays out of the way.
+- In `site/admin.html`, `load()` now looks for `window.LATCHA_MENU` too. The live page has none of these, so it behaves exactly as before.
+- `import-legacy.mjs` fingerprints the old `menuCard`, `priceBox`, `menuCats` and `mfilter`.
+- **New browser test**, run on both: `test_owner_menu_groups_switches_and_price`. It puts the dish back afterwards. Search and "Save details" were already covered by `test_owner_edits_a_dish_and_customers_see_the_change`.
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;
