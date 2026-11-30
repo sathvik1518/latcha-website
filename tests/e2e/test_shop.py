@@ -236,6 +236,60 @@ def test_owner_deletes_a_review(page: Page, admin_password):
     expect(page.locator("#list .card", has_text=author)).to_have_count(0)
 
 
+def test_owner_edits_an_outlet(page: Page, admin_password):
+    token = page.request.post("/api/admin/login", data={"username": "owner", "password": admin_password}).json()["access_token"]
+    hdr = {"Authorization": f"Bearer {token}"}
+    get = lambda: page.request.get("/api/admin/outlets", headers=hdr).json()[0]
+    before = get()
+    item = page.request.get("/api/admin/menu", headers=hdr).json()[0]
+    try:
+        admin_login(page, admin_password)
+        page.click("#tabs button[data-t=outlets]")
+        card = page.locator("#list .card").first
+        expect(card).to_contain_text(before["name"])
+        expect(card.get_by_label("Opens")).to_have_value(before["opens"])
+
+        # a switch saves at once
+        with page.expect_response(lambda r: r.request.method == "PATCH" and "/api/admin/outlets/" in r.url):
+            card.get_by_label("Taking orders").uncheck()
+        assert get()["accepting_orders"] is False
+
+        # hours and phone save with the button; a bad phone shows the error line
+        card.get_by_label("Outlet phone").fill("123")
+        card.get_by_role("button", name="Save hours and phone").click()
+        expect(page.locator("#err")).not_to_be_empty()
+        card.get_by_label("Opens").fill("09:30")
+        card.get_by_label("Outlet phone").fill("9876543210")
+        with page.expect_response(lambda r: r.request.method == "PATCH" and r.ok):
+            card.get_by_role("button", name="Save hours and phone").click()
+        expect(page.locator("#err")).to_be_empty()
+        after = get()
+        assert (after["opens"], after["phone"]) == ("09:30", "9876543210")
+
+        # sold out at this outlet: the count follows the server
+        count = len(before["sold_out"])
+        card.locator("summary").click()
+        expect(card.locator("summary")).to_have_text(f"Sold out at this outlet ({count})")
+        card.locator("details label", has_text=item["name"]).first.locator("input").click()
+        expect(card.locator("summary")).to_have_text(f"Sold out at this outlet ({count + 1})")
+        assert item["id"] in get()["sold_out"]
+
+        # it is all still there after a reload
+        page.reload()
+        expect(page.locator("#app")).to_be_visible()
+        page.click("#tabs button[data-t=outlets]")
+        card = page.locator("#list .card").first
+        expect(card.get_by_label("Opens")).to_have_value("09:30")
+        expect(card.get_by_label("Taking orders")).not_to_be_checked()
+    finally:   # other tests order from these outlets: put everything back
+        page.request.patch(f"/api/admin/outlets/{before['id']}", headers=hdr, data={
+            k: before[k] for k in ("accepting_orders", "coming_soon", "opens", "closes", "phone")})
+        page.request.put(f"/api/admin/outlets/{before['id']}/sold-out/{item['id']}", headers=hdr,
+                         data={"sold_out": item["id"] in before["sold_out"]})
+    restored = get()
+    assert all(restored[k] == before[k] for k in ("accepting_orders", "opens", "closes", "phone", "sold_out"))
+
+
 def place_order(page: Page, name: str, phone: str) -> str:
     """Order one drink through the page and return the order number shown to the customer."""
     page.goto("/")

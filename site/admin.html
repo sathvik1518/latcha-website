@@ -419,8 +419,9 @@ $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=
 function load(){$("list").className=(tab==="orders"||tab==="reviews"||tab==="menu"||tab==="outlets")?"cols":"";$("err").textContent="";$("flash").hidden=true;$("bar").hidden=tab!=="orders";$("msearch").hidden=tab!=="menu";$("mcats").hidden=tab!=="menu";$("live").hidden=tab!=="orders"||window.innerWidth<721;var l=$("list");
   if(tab==="orders"){first=true;seen=0;sig="";l.innerHTML=SK;fetchOrders(false).catch(function(er){l.textContent="";fail(er)});return}
   if(tab==="dash"){loadDash();return}
-  /* window.LATCHA_REVIEWS is set by the Next.js owner desk, whose React Reviews tab draws this list itself */
-  if(tab==="reviews"&&window.LATCHA_REVIEWS){window.LATCHA_REVIEWS.show(l,{skeleton:SK,load:load,fail:fail,out:out});return}
+  /* window.LATCHA_REVIEWS / LATCHA_OUTLETS are set by the Next.js owner desk, whose React tabs draw this list themselves */
+  var R={reviews:window.LATCHA_REVIEWS,outlets:window.LATCHA_OUTLETS}[tab];
+  if(R){R.show(l,{skeleton:SK,load:load,fail:fail,out:out});return}
   l.innerHTML=SK;
   if(tab==="outlets"){Promise.all([api("GET","/api/admin/outlets"),api("GET","/api/admin/menu")]).then(function(r){l.textContent="";r[0].forEach(function(o){l.appendChild(outletCard(o,r[1]))})}).catch(function(er){l.textContent="";$("err").textContent=er.message});return}
   if(tab==="fam"){loadLoyalty(l);return}
