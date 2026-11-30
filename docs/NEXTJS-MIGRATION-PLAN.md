@@ -108,6 +108,13 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - It has no scroll story or 3D, so it's the safe page to prove the method on.
 - It stays `noindex` and keeps the same login, the same limits and the same look.
 
+**Status, 2026-11-30: done, not live yet.**
+- `web/app/admin.html/page.tsx` serves the owner desk at the same address, `/admin.html`. It keeps the same `noindex`, manifest and theme colour.
+- Its styles, markup and script are copied from `site/admin.html` by `web/scripts/import-legacy.mjs` on every dev, build and type-check. Until the switch-over that file stays the single source, and today's site keeps serving it.
+- **Tests:** all 45 browser tests pass through the Next.js build (CI job `e2e-next`).
+- **Screenshots:** the 12 signed-in owner screens (6 tabs, phone and desktop) are pixel-identical to the old page. The sign-in screen differs only by its random tip line.
+- **Next for this page:** turn its sections into typed React components one at a time (sign-in first, using the typed API client). Every change must keep these screenshots and tests passing.
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;
