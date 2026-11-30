@@ -115,6 +115,15 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - **Screenshots:** the 12 signed-in owner screens (6 tabs, phone and desktop) are pixel-identical to the old page. The sign-in screen differs only by its random tip line.
 - **Next for this page:** turn its sections into typed React components one at a time (sign-in first, using the typed API client). Every change must keep these screenshots and tests passing.
 
+**Owner sign-in → React + TypeScript (2026-11-30).**
+- `web/app/admin.html/OwnerSignIn.tsx` keeps the same markup, texts, greeting by India time, random tip, caps-lock hint, password eye, shake and "We are open!" moment. It signs in through the typed API client.
+- The rest of the desk is still the old script. They talk through two small hand-offs:
+  - `window.LATCHA_SIGNIN.reset()`: the old script calls it when the gate shows again;
+  - `window.T` + `window.show()`: the component sets these to open the desk.
+- In `site/admin.html`, the old sign-in code steps aside only when that hand-off exists, so the live page behaves exactly as before.
+- `import-legacy.mjs` fingerprints the old sign-in form and stops the build if it changes without the component being updated.
+- **New browser test**, run on both the old page and Next.js: `test_owner_sign_in_eye_retry_log_out_and_back_in`.
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;
