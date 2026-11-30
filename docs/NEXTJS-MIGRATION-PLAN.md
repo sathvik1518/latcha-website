@@ -1,0 +1,130 @@
+# LATCHA: Next.js + TypeScript plan, speed first
+
+**Goal:** the site loads faster, with the same look, feel and motion. Improvements are welcome; nothing gets worse.
+**Kept as they are:** FastAPI, PostgreSQL (Neon), Vercel, all `/api` routes.
+
+---
+
+## 1. Where we start (measured 2026-11-30 on the live site)
+
+The live site was opened in a real Chromium browser, set up as a phone (390 × 844).
+The "mid-range phone" column also slows the network to Lighthouse's "slow 4G" and the CPU to a quarter of its speed, to stand in for a cheap Android phone.
+
+| | Fast connection | Mid-range phone, slow 4G |
+|---|---|---|
+| First thing on screen (FCP) | 0.49 s | 1.27 s |
+| Hero drink on screen (LCP) | 0.49 s | **2.8 – 3.4 s** (Google's "good" is under 2.5 s) |
+| Layout jumps (CLS) | 0 | 0.008 (good) |
+| Downloaded for the first screen | 2.1 MB (49 requests) | 1.05 MB (34 requests) |
+
+What is in that 1.05 MB:
+- **Images: 669 KB.** The hero cup is only 60 KB, but 5 other images are preloaded alongside it and compete with it.
+- **Fonts: 180 KB.** Four Google font families, loaded from Google's servers.
+- **The page itself: 67 KB compressed** (228 KB raw). All the CSS and JavaScript sit inside one HTML file.
+- **The pour video: 114 KB.**
+- **On a fast connection there is another ~780 KB**, loaded after the page is ready. That is the 3D models: cherries and leaves.
+
+**Already good:** WebP images, lazy-loaded 3D, almost no layout jumps. Someone has already done careful speed work.
+
+**What this means:** Next.js by itself won't make the hero appear sooner. The hero `<img>` is already in the HTML. The speed gains come from:
+- getting the hero image first in line;
+- lighter fonts;
+- smaller images sized for phones;
+- sending only the JavaScript the first screen needs.
+
+Next.js makes the last three automatic and keeps them that way, which is why it's worth it. But the first wins can land **before** the migration, on the current site.
+
+**Speed targets** (mid-range phone, slow 4G, same test as above):
+- Hero drink on screen: **under 2.5 s**
+- First screen download: **under 700 KB**
+- Layout jumps: **stay under 0.05**
+- Visual parity: **every baseline screenshot matches**, or the difference is one you approved
+
+## 2. The safety net (step 0, done 2026-11-30)
+
+- **Screenshot baseline** of the live site, one shot per screen-height of scroll:
+  - phone 375 px: 25 shots;
+  - tablet 768 px: 19 shots;
+  - desktop 1440 px: 16 shots.
+  - They are in `docs/baseline-2026-11-30/`. They are kept out of git because they total 23 MB.
+- **Speed baseline:** the table above, measured with a repeatable script.
+
+**Still to add before any visual change:**
+- **A screenshot-compare test.** It retakes the same shots and fails if any differs by more than a small threshold, to allow for animation timing.
+- **Short screen recordings of the motion:** the scroll story, the pour, the floating fruit, the 3D drink and the card tilt, at phone and desktop sizes. Pixels can't judge motion; recordings plus your eye can.
+
+**The gate for every step below:**
+1. The screenshot-compare test passes.
+2. All 118 API and 31 browser tests pass.
+3. The speed numbers are the same or better.
+4. Motion recordings look the same to you.
+
+Only then does a step merge.
+
+## 3. Steps
+
+### Step 1: speed quick wins on the current site (no migration, nothing visible)
+1. Give the hero cup `fetchpriority="high"`. Load the 5 ingredient images just after it, not alongside it.
+2. Serve the 4 fonts from our own domain, cut down to the letters we use. Expected: 180 KB down to about 60–80 KB, and no wait on Google's servers.
+3. Convert `logo-word.png` (79 KB) and `logo.png` (52 KB) to WebP or AVIF at the same look.
+4. Size the first-screen images for phone screens (`srcset`), so phones don't download desktop-sized images.
+
+Measure again and compare screenshots. This alone may meet the 2.5 s target.
+
+**Result, 2026-11-30.** Measured locally with compression on, as Vercel does it: mid-range phone, slow 4G, median of 5 runs.
+
+| | Before | After |
+|---|---|---|
+| First thing on screen | 1.22 s | **1.01 s** |
+| Hero drink on screen | 2.56 s | **1.99 s** |
+| First screen download | 1052 KB | **971 KB** |
+| Layout jumps | 0.008 | 0.008 |
+
+- **Screenshots:** before vs after differs no more than two "before" runs differ from each other. The only changes are the floating cherries and drinks, which move between any two captures. Fonts and logos are pixel-identical.
+- **Tests:** all 45 browser tests pass.
+- **Still to do:** confirm the numbers on the live site after the merge.
+- **Not done:** `srcset` for the first-screen images. The hero cup is already sized for phones (607 px wide, 60 KB).
+
+### Step 2: set up Next.js beside the current site
+- Next.js (App Router) + TypeScript in a `web/` folder in **this same repository**. It's the new front end, not a copy of the app. FastAPI stays where it is.
+- One Vercel project: `/api/*` keeps going to FastAPI; pages come from Next.js. Until a page has been moved, Next.js keeps serving the current HTML, so nothing changes for visitors.
+- A typed API client generated from FastAPI's own API description, so TypeScript catches a wrong field name before it reaches customers.
+- The CI tests run against the Next.js build as well.
+
+### Step 3: move the owner desk (`admin.html`) first
+- It has no scroll story or 3D, so it's the safe page to prove the method on.
+- It stays `noindex` and keeps the same login, the same limits and the same look.
+
+### Step 4: shop page, the plain parts
+- Sent as ready-made HTML (server components):
+  - footer;
+  - menu boards;
+  - outlets and hours;
+  - testimonials.
+- Browser-only components with the same behaviour:
+  - order panel;
+  - Latcha Club account;
+  - Fam card;
+  - tracker;
+  - LATCHI chat.
+- The CSS moves over as it is. Your colour tokens, `--serif`, `--word` and so on stay exactly the same.
+
+### Step 5: your creative parts, last
+- The hero, scroll story, Lenis smooth scrolling, the pour video, the floating fruit and model-viewer.
+- They move **as they are**, as browser-only components. They are not rewritten.
+- They load in the order the first screen needs, and nothing below the fold competes with the hero.
+- They are checked against the screenshots and recordings, and on a real phone. You approve them before they ship.
+
+### Step 6: switch over
+- Vercel routes `/` to the Next.js page.
+- The old page stays reachable at `/classic` for a week.
+- Roll-back: "Promote previous deployment" in Vercel, which takes about 30 seconds.
+- Measure speed on live and compare with the targets.
+
+## 4. Decisions needed from you
+1. **Is a `web/` folder in this repository OK** for the Next.js front end? It isn't a second project or a copy; the old `site/` folder is removed once Step 6 is done.
+2. **Step 1 before the migration?** I recommend it, because it's the fastest way to make the site load faster.
+
+## 5. What this plan doesn't promise
+- I don't promise exact speed numbers before measuring. Every step reports the measured numbers.
+- No redesign. Any visual improvement I think of gets shown to you separately as a before/after.
