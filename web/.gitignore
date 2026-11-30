@@ -43,4 +43,5 @@ next-env.d.ts
 # generated from ../site/admin.html by scripts/import-legacy.mjs (until the switch-over)
 /app/admin.html/legacy.css
 /app/admin.html/legacy-markup.ts
+/app/admin.html/legacy-icons.ts
 /public/owner-desk.js

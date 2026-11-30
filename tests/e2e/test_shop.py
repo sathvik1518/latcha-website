@@ -667,6 +667,23 @@ def test_dashboard_counts_a_new_order_and_the_owner_can_switch_period(page: Page
     expect(owner.locator("#list .card", has_text="How people pay")).to_be_visible()
 
 
+def test_dashboard_keeps_the_chosen_period_between_tabs(page: Page, admin_password):
+    admin_login(page, admin_password)
+    page.click("#tabs button[data-t=dash]")
+    page.locator("[data-d='90']").click()
+    expect(page.locator(".dbars").first.locator("i")).to_have_count(90)
+    page.locator("[data-m='orders']").click()
+    page.click("#tabs button[data-t=reviews]")
+    expect(page.locator(".dbars")).to_have_count(0)
+    page.click("#tabs button[data-t=dash]")
+    expect(page.locator("[data-d='90']")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("[data-d='7']")).to_have_attribute("aria-pressed", "false")
+    expect(page.locator("[data-m='orders']")).to_have_class(re.compile("on"))
+    expect(page.locator(".dbars").first.locator("i")).to_have_count(90)
+    expect(page.locator(".dnote")).to_contain_text("Collected is only what is marked Paid")
+    expect(page.locator(".dh .hic svg path").first).to_be_attached()   # the icons came across
+
+
 def test_dashboard_leaves_cancelled_orders_out(page: Page, admin_password):
     hdr = owner_token(page, admin_password)
     phone = "98765 8" + str(uuid.uuid4().int)[:4]
