@@ -1,10 +1,12 @@
-// The owner desk (plan Step 3). The sign-in is a typed React component; the rest is still the old page's
+// The owner desk (plan Step 3). The sign-in and the Reviews tab are typed React components; the rest is still the old page's
 // markup, styles and script, copied in from site/admin.html by scripts/import-legacy.mjs. More parts follow one at a time.
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import parts from "./legacy-markup";
 import OwnerSignIn from "./OwnerSignIn";
+import ReviewsTab from "./Reviews";
 import "./legacy.css";
+import "./react-hosts.css";
 
 export const metadata: Metadata = {
   title: "LATCHA Owner",
@@ -41,6 +43,7 @@ export default function OwnerDesk() {
         <Legacy html={parts.welcome} />
         <OwnerSignIn scene={parts.scene} />
         <Legacy html={parts.app} />
+        <ReviewsTab />
       </main>
       <Legacy html={parts.tail} />
       {/* a classic script, as before: it finds the desk's elements by id and wires them up */}

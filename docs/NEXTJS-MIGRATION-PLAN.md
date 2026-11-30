@@ -124,6 +124,13 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - `import-legacy.mjs` fingerprints the old sign-in form and stops the build if it changes without the component being updated.
 - **New browser test**, run on both the old page and Next.js: `test_owner_sign_in_eye_retry_log_out_and_back_in`.
 
+**Owner Reviews tab → React + TypeScript (2026-11-30).**
+- `web/app/admin.html/Reviews.tsx` draws the same review cards: initial, name, Waiting/Approved badge, stars, text, and the Approve and Delete buttons (with the same "Delete this review?" question). It loads and acts through the typed API client.
+- The old script still owns the tabs. When Reviews opens, it calls `window.LATCHA_REVIEWS.show(list, { skeleton, load, fail, out })`; after Approve or Delete the component calls the old `load()`, so the tab redraws as before. A 401 logs out, as before.
+- In `site/admin.html`, the old Reviews code steps aside only when that hand-off exists, so the live page behaves exactly as before.
+- `import-legacy.mjs` now fingerprints both copied parts (the sign-in form and the old `reviewCard`).
+- **New browser test**, run on both: `test_owner_deletes_a_review`. Approve was already covered by `test_customer_order_and_review_then_owner_approves`.
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;
