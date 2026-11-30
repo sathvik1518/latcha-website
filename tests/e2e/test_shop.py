@@ -215,6 +215,27 @@ def test_bot_review_with_filled_trap_field_is_not_stored(page: Page, admin_passw
     assert spammer not in [x["author"] for x in reviews]
 
 
+def test_owner_deletes_a_review(page: Page, admin_password):
+    author = unique("E2E Deleted")
+    r = page.request.post("/api/reviews", data={"author": author, "rating": 3, "text": "Please delete me"})
+    assert r.status == 202
+    admin_login(page, admin_password)
+    page.click("#tabs button[data-t=reviews]")
+    card = page.locator("#list .card", has_text=author)
+    expect(card).to_contain_text("Waiting")
+    expect(card.locator(".av")).to_have_text("E")
+    expect(card.locator(".stars")).to_have_attribute("aria-label", "3 out of 5")
+    expect(card.locator(".stars s")).to_have_text("★★")
+    page.once("dialog", lambda d: d.accept())
+    card.get_by_role("button", name="Delete").click()
+    expect(card).to_have_count(0)
+    page.reload()  # gone from the server too, not only from the page
+    expect(page.locator("#app")).to_be_visible()
+    page.click("#tabs button[data-t=reviews]")
+    expect(page.locator("#list .card").first).to_be_visible()
+    expect(page.locator("#list .card", has_text=author)).to_have_count(0)
+
+
 def place_order(page: Page, name: str, phone: str) -> str:
     """Order one drink through the page and return the order number shown to the customer."""
     page.goto("/")
