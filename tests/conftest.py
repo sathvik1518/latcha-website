@@ -10,7 +10,7 @@ import pytest
 # Real environment variables win over .env and .env.local, so pin every setting those files might change.
 os.environ.update(API_DOCS="false", OTP_MODE="off", TELEGRAM_BOT_TOKEN="", TELEGRAM_CHAT_ID="")
 os.environ["PAYMENTS_MODE"] = "demo"   # the app defaults to off; most payment tests use the demo screen
-os.environ["MAX_ORDERS_PER_IP_HOUR"] = os.environ["LOOKUPS_PER_HOUR"] = "100000"   # every test order comes from one machine; the limit has its own test
+os.environ["MAX_ORDERS_PER_IP_HOUR"] = os.environ["LOOKUPS_PER_HOUR"] = os.environ["LOGIN_FAILS_PER_HOUR"] = "100000"   # every test order comes from one machine; the limit has its own test
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{pathlib.Path(tempfile.mkdtemp()) / 'guard.db'}"
 
 

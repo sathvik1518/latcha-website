@@ -33,15 +33,28 @@ def ip_hash(request: Request) -> str:
     return hmac.new(_key(), ip.encode(), hashlib.sha256).hexdigest()
 
 
-def rate_limit(db: Session, request: Request, what: str, per_hour: int) -> None:
-    """Refuse after per_hour lookups from one network in the last hour. Stored in the database, not in memory."""
+def refuse_if_over(db: Session, request: Request, what: str, per_hour: int) -> str:
+    """Refuse once one network has per_hour hits for `what` in the last hour. Stored in the database, not in memory.
+    Returns the key, so a caller can record a hit only when it should count (a failed login)."""
     key, since = f"{what}:{ip_hash(request)}", datetime.now(timezone.utc) - timedelta(hours=1)
     db.query(m.Hit).filter(m.Hit.created_at < since).delete(synchronize_session=False)
     if db.scalar(select(func.count(m.Hit.id)).where(m.Hit.key == key)) >= per_hour:
         db.commit()
         raise HTTPException(429, "Too many tries. Please wait a while and try again.")
+    return key
+
+
+def rate_limit(db: Session, request: Request, what: str, per_hour: int) -> None:
+    """Count every call: lookups."""
+    db.add(m.Hit(key=refuse_if_over(db, request, what, per_hour)))
+    db.commit()
+
+
+def failed_login(db: Session, key: str) -> None:
+    """Record one wrong password, then answer slowly with the same message whatever was wrong."""
     db.add(m.Hit(key=key))
     db.commit()
+    time.sleep(1)   # slows password guessing
 
 
 def track_code(order_id: int) -> str:
@@ -355,10 +368,12 @@ def customer_register(body: s.RegisterIn, db: Session = Depends(get_db)):
 
 
 @public.post("/customers/login", response_model=s.SignedIn)
-def customer_login(body: s.CustLoginIn, db: Session = Depends(get_db)):
+def customer_login(body: s.CustLoginIn, request: Request, db: Session = Depends(get_db)):
+    # checked before the password, so a right guess after the limit is refused too
+    key = refuse_if_over(db, request, "login", get_settings().login_fails_per_hour)
     c = db.scalar(select(m.Customer).where(m.Customer.phone == body.phone))
     if c is None or not verify_password(body.password, c.pw_hash):
-        time.sleep(1)   # slows password guessing; same answer for "no account" and "wrong password"
+        failed_login(db, key)   # same answer for "no account" and "wrong password"
         raise HTTPException(401, "Wrong mobile number or password")
     got = loyalty.award_visit(db, c)
     tok = loyalty.make_token(c)
@@ -400,12 +415,13 @@ def public_rules(db: Session = Depends(get_db)):
 
 # ---------- admin ----------
 @auth.post("/login", response_model=s.TokenOut)
-def login(body: s.LoginIn):
+def login(body: s.LoginIn, request: Request, db: Session = Depends(get_db)):
     st = get_settings()
+    key = refuse_if_over(db, request, "admin-login", st.login_fails_per_hour)
     good = (st.admin_password_hash and st.jwt_secret and body.username == st.admin_username
             and verify_password(body.password, st.admin_password_hash))
     if not good:
-        time.sleep(1)  # slows password guessing
+        failed_login(db, key)
         raise HTTPException(401, "Wrong username or password")
     return s.TokenOut(access_token=make_token(body.username))
 
