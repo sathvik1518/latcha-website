@@ -95,6 +95,15 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - A typed API client generated from FastAPI's own API description, so TypeScript catches a wrong field name before it reaches customers.
 - The CI tests run against the Next.js build as well.
 
+**Status, 2026-11-30: done locally, not deployed.**
+- `web/` holds Next.js 16.4.6 + TypeScript. Every path without a page there falls back to today's site.
+- Checked through Next.js: the page, pictures, fonts and API answers are byte-identical, and the 60 screenshots differ only by animation noise.
+- The typed client lives in `web/lib/api`; a compile check proves that a wrong API path doesn't build.
+- CI job `web` checks that the types match the API, then lints, type-checks and builds.
+- `.vercelignore` keeps `web/` out of today's Vercel deploy, so the live site is untouched.
+
+**Must solve before Next.js serves live traffic (Step 6):** the rate limits identify a visitor's network by `x-real-ip`. If Next.js on Vercel proxied `/api` to another deployment, every customer could arrive with the same proxy address and share one limit. `/api` must reach FastAPI directly: one Vercel project, with `/api` routed straight to the Python function (Vercel Services or `vercel.json` routes). Verify this on a preview before switching.
+
 ### Step 3: move the owner desk (`admin.html`) first
 - It has no scroll story or 3D, so it's the safe page to prove the method on.
 - It stays `noindex` and keeps the same login, the same limits and the same look.
