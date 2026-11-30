@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { act, auth, clearError, failure, handOff, Skeleton, type Desk } from "./desk";
+import { act, auth, clearError, failure, handOff, Icon, Skeleton, type Desk } from "./desk";
 
 type Outlet = components["schemas"]["OutletAdminOut"];
 type Item = components["schemas"]["MenuItemOut"];
@@ -40,7 +40,7 @@ function OutletCard({ start, items, desk }: { start: Outlet; items: Item[]; desk
   return (
     <div className="card">
       <div className="oi">
-        <div className="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-12a7 7 0 00-14 0c0 5.800 7 12 7 12z" /><circle cx="12" cy="9" r="2.500" /></svg></div>
+        <div className="pin"><Icon name="pin" /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="row"><b>{o.name}</b><span className="badge"><i className={dot(o.status)}></i>{" " + o.status}</span></div>
           <div className="mute">{o.address}</div>
