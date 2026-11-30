@@ -24,12 +24,18 @@ const [top, inMain, tail] = cut(body, "<main>", "</main>");
 const [welcome, gate, app] = cut(inMain, '<section id="gate" aria-label="Owner sign in">', "</section>");
 const [, scene, gside] = cut(gate, '<div class="gscene" aria-hidden="true">', '</div>\n  <div class="gside">');
 
-// OwnerSignIn.tsx copies this form by hand: if site/admin.html changes it, stop here so the component gets updated too
-const GSIDE = "411844295a71";
-const got = createHash("sha256").update(gside.replace(/\s+/g, " ")).digest("hex").slice(0, 12);
-if (got !== GSIDE) {
-  throw new Error(`site/admin.html: the owner sign-in form changed (fingerprint ${got}, expected ${GSIDE}). ` +
-    "Update app/admin.html/OwnerSignIn.tsx to match, then GSIDE in web/scripts/import-legacy.mjs.");
+// The React components copy these parts by hand: if site/admin.html changes one, stop here so its component gets updated too
+const [, reviewCard] = cut(script, "function reviewCard(r){", "var CATN=");
+const copied = [
+  ["the owner sign-in form", gside, "411844295a71", "OwnerSignIn.tsx"],
+  ["the review card", reviewCard, "9adb33e3e500", "Reviews.tsx"],
+];
+for (const [what, part, want, file] of copied) {
+  const got = createHash("sha256").update(part.replace(/\s+/g, " ")).digest("hex").slice(0, 12);
+  if (got !== want) {
+    throw new Error(`site/admin.html: ${what} changed (fingerprint ${got}, expected ${want}). ` +
+      `Update app/admin.html/${file} to match, then its fingerprint in web/scripts/import-legacy.mjs.`);
+  }
 }
 
 out("../app/admin.html/legacy.css", css);
