@@ -83,6 +83,10 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - **Screenshots:** before vs after differs no more than two "before" runs differ from each other. The only changes are the floating cherries and drinks, which move between any two captures. Fonts and logos are pixel-identical.
 - **Tests:** all 45 browser tests pass.
 - **Still to do:** confirm the numbers on the live site after the merge.
+- **On live, Step 1 alone did not move the hero time** (median 3.50 s). Vercel uses HTTP/2, which downloads every file at once and ignores the priority hints, so about 15 files still shared the phone's bandwidth with the hero. My local test server queued files differently, which hid this.
+- **Step 1b (fix):** the story pictures, ingredient bubbles, logo letters and pour video now start only once the hero has finished downloading, with a 2.5 s safety limit.
+  - Measured on a local HTTP/2 + compression server, which reproduces the live numbers: original 3.36 s, Step 1 3.58 s, **Step 1b 2.07 s** (median of 5).
+  - The screenshot comparison shows only animation noise, and all 45 browser tests pass.
 - **Not done:** `srcset` for the first-screen images. The hero cup is already sized for phones (607 px wide, 60 KB).
 
 ### Step 2: set up Next.js beside the current site
