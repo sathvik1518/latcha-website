@@ -1,4 +1,4 @@
-// The owner desk (plan Step 3). The sign-in and the Reviews and Outlets tabs are typed React components; the rest is still the old page's
+// The owner desk (plan Step 3). The sign-in and the Dashboard, Reviews and Outlets tabs are typed React components; the rest is still the old page's
 // markup, styles and script, copied in from site/admin.html by scripts/import-legacy.mjs. More parts follow one at a time.
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
@@ -6,6 +6,7 @@ import parts from "./legacy-markup";
 import OwnerSignIn from "./OwnerSignIn";
 import ReviewsTab from "./Reviews";
 import OutletsTab from "./Outlets";
+import DashboardTab from "./Dashboard";
 import "./legacy.css";
 import "./react-hosts.css";
 
@@ -46,6 +47,7 @@ export default function OwnerDesk() {
         <Legacy html={parts.app} />
         <ReviewsTab />
         <OutletsTab />
+        <DashboardTab />
       </main>
       <Legacy html={parts.tail} />
       {/* a classic script, as before: it finds the desk's elements by id and wires them up */}

@@ -138,6 +138,14 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - `import-legacy.mjs` fingerprints the old `outletCard` too.
 - **New browser test**, run on both: `test_owner_edits_an_outlet` (switch, bad phone, hours and phone, sold out, reload). It puts the outlet back afterwards, because other tests order from it.
 
+**Owner Dashboard tab → React + TypeScript (2026-11-30).**
+- `web/app/admin.html/Dashboard.tsx` draws the same dashboard: period chips (7/30/90 days, kept when you visit another tab and come back), CSV export, the six tiles with ▲/▼ changes, the by-day chart with its Sales/Orders switch, top dishes, busy hours, best weekday, outlets, how people pay, customers and Fam, and the notes line.
+- The old script's icon set now comes across too: `import-legacy.mjs` writes `legacy-icons.ts`, and `<Icon name="…">` in `desk.tsx` draws them exactly as the old `ic()` did.
+- A late error from a tab the owner has already left stays quiet, as the old code's tab checks did.
+- In `site/admin.html`, `load()` now looks for `window.LATCHA_DASH` too. The live page has none of these, so it behaves exactly as before.
+- `import-legacy.mjs` fingerprints the old `renderDash` and CSV export too.
+- **New browser test**, run on both: `test_dashboard_keeps_the_chosen_period_between_tabs`. The tiles, charts, period and chart switches and CSV download were already covered.
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;

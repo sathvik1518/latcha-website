@@ -2,6 +2,7 @@
 // When a React tab opens, the old load() calls window.LATCHA_<TAB>.show(list, desk) and we draw into its #list.
 import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import icons from "./legacy-icons";
 
 /** The old script's own functions and skeleton, handed over with each show(). */
 export type Desk = { skeleton: string; load: () => void; fail: (e: Error) => void; out: () => void };
@@ -28,6 +29,12 @@ export async function act<T>(desk: Desk, call: Promise<Result<T>>, ok: (data: T)
   if (r.response.ok) ok(r.data as T); else { undo?.(); desk.fail(failure(r.response, r.error, desk)); }
 }
 
+/** The old ic(name): one of the old script's icons, same SVG wrapper. */
+export const Icon = ({ name }: { name: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+    dangerouslySetInnerHTML={{ __html: icons[name] ?? "" }} />
+);
+
 /** While loading: the old skeleton cards. */
 export const Skeleton = ({ desk }: { desk: Desk }) => <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: desk.skeleton }} />;
 
@@ -45,7 +52,8 @@ export function handOff(name: string, draw: (desk: Desk) => ReactNode) {
       host.dataset.reactHost = "";        // react-hosts.css carries the old #list.cols>… rules through this wrapper
       list.appendChild(host);
       root = createRoot(host);
-      root.render(draw(desk));
+      // as the old code's tab checks: once the owner has moved to another tab, a late error stays quiet
+      root.render(draw({ ...desk, fail: (e) => { if (host.isConnected) desk.fail(e); } }));
     },
   };
 }
