@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
 <title>LATCHA — Speciality Matcha & Premium Soft Serve</title>
 <meta name="description" content="LATCHA: speciality matcha, cloud lattes, premium soft serve and floats. Delivery on Zomato and Swiggy.">
+<meta name="robots" content="noindex"><!-- demo site: keep out of search until the real launch, then delete this line -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
@@ -627,6 +628,7 @@ footer.site{background:linear-gradient(180deg,#e58aa6,#d9708f);border-top:0;colo
 footer.site *{color:inherit}
 footer.site .founder b,footer.site .founder small{color:#fff}
 footer.site .chip{background:#fff;color:var(--berry)}
+footer.site .demonote{width:100%;margin:0;font-size:12px;font-weight:700;letter-spacing:.02em}
 footer.site .chip.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
 .h1,.h1 em{text-shadow:none}
 .eyebrow{color:var(--crimson)}
@@ -1028,6 +1030,7 @@ if(document.readyState==="complete")idle();else addEventListener("load",idle)})(
   <div class="brand"><a class="logo lg" href="#top" aria-label="LATCHA"><img src="assets/logo.png" alt="LATCHA"></a><p class="founder"><small>Founder</small><b>Rajasree Yarlagadda</b></p></div>
   <p>Speciality Matcha &amp; Premium Soft Serve<br>Your sign to slow down at Latcha.</p>
   <div class="fchips"><a class="chip" href="https://www.instagram.com/siplatcha/" target="_blank" rel="noopener">Follow @siplatcha</a><button type="button" class="chip o" id="orderbtn2">Delivery &amp; hours</button><button type="button" class="chip o" id="trackbtn">Track your order</button><button type="button" class="chip o" id="fambtn">Latcha Fam</button><button type="button" class="chip o" id="quizbtn2">Find my matcha</button></div>
+  <p class="demonote" id="demonote" hidden>Demo site · orders are not real and won't be delivered · no money is taken</p>
   <p style="width:100%;font-size:12px">© LATCHA™</p>
 </footer>
 
@@ -1588,7 +1591,7 @@ function ordRender(){
 var PAYMODE="off",payCtx=null;
 function priceOf(id){var G=[CLASSIC,CLOUD,SOFT,FLOAT],a,j;for(a=0;a<G.length;a++)for(j=0;j<G[a].length;j++)if(G[a][j].id==id)return G[a][j].price||0;return 0}
 function cartMoney(){var t=0,ok=true,ids=Object.keys(cart);ids.forEach(function(i){var p=priceOf(i);if(!p)ok=false;t+=p*cart[i]});return ok&&ids.length?t:null}
-function loadPay(){return jreq("/api/payments/config").then(function(r){PAYMODE=r&&r.mode||"off";return PAYMODE},function(){return PAYMODE})}
+function loadPay(){return jreq("/api/payments/config").then(function(r){PAYMODE=r&&r.mode||"off";$("#demonote").hidden=PAYMODE!=="demo";return PAYMODE},function(){return PAYMODE})}
 function payChoice(){var f=$("#oform");return f.pay&&f.pay.value==="cod"?"cod":"upi"}
 function famDisc(){if(!famCard||!famCard.rewards_available||!$("#famuse").checked)return 0;var ids=Object.keys(cart),m=0;
   for(var i=0;i<ids.length;i++){var p=priceOf(ids[i]);if(!p)return 0;m=m?Math.min(m,p):p}return m}
@@ -1596,7 +1599,7 @@ function ordSum(){var n=0,ids=Object.keys(cart);ids.forEach(function(i){n+=cart[
   $("#osum").textContent=n?n+" item"+(n>1?"s":"")+" selected"+(t!=null&&(PAYMODE!=="off"||dd)?(dd&&PAYMODE!=="off"?" · ₹"+fin+" ("+(d?"Fam −₹"+d:"")+(d&&pd?", ":"")+(pd?"points −₹"+pd:"")+")":dd?(pd?" · points applied":" · free drink applied"):" · ₹"+t):""):"Nothing selected yet";
   $("#paychoice").hidden=!can;if(can)$("#paytot").textContent="₹"+fin+(PAYMODE==="demo"?" · demo, no real money":"");
   $("#osub").textContent=free?"Place my free order":can&&payChoice()==="upi"?"Pay ₹"+fin+" with UPI":"Send order request";
-  $("#ordsmall").textContent=PAYMODE!=="off"?"Pay by UPI or at delivery · LATCHA calls to confirm":"LATCHA calls to confirm · no payment here";
+  $("#ordsmall").textContent=PAYMODE==="demo"?"Demo shop · orders are not real and won't be delivered":PAYMODE!=="off"?"Pay by UPI or at delivery · LATCHA calls to confirm":"LATCHA calls to confirm · no payment here";
   $("#osub").disabled=!n||!canOrderNow();updLoyal()}
 $("#paychoice").addEventListener("change",ordSum);
 
