@@ -1,5 +1,0 @@
-/* React tabs draw into a display:contents wrapper inside #list, so the old page's
-   "#list.cols>…" child rules need to reach one level deeper. Same rules, nothing new. */
-#list.cols > [data-react-host] > .card { margin: 0 }
-#list.cols > [data-react-host] > .empty,
-#list.cols > [data-react-host] > .sk { grid-column: 1 / -1 }

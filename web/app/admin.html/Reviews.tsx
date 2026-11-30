@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { act, auth, handOff, initial, Skeleton, type Desk } from "./desk";
+import { act, auth, initial, Skeleton, type Desk } from "./desk";
 
 type Review = components["schemas"]["ReviewAdminOut"];
 
@@ -31,20 +31,15 @@ function ReviewCard({ r, desk }: { r: Review; desk: Desk }) {
   );
 }
 
-function Reviews({ desk }: { desk: Desk }) {
+export default function Reviews({ desk }: { desk: Desk }) {
   const [reviews, setReviews] = useState<Review[] | null>(null);   // null: still loading
   const [failed, setFailed] = useState(false);
   useEffect(() => { void act(desk, api.GET("/api/admin/reviews", { headers: auth() }), setReviews, () => setFailed(true)); }, [desk]);
 
   if (failed) return null;   // the old page cleared the list and showed the error above it
-  if (!reviews) return <Skeleton desk={desk} />;
+  if (!reviews) return <Skeleton />;
   if (!reviews.length) {
     return <div className="card empty"><div className="em">⭐</div><h3>No reviews yet</h3><p>They will show up here.</p></div>;
   }
   return <>{reviews.map((r) => <ReviewCard key={r.id} r={r} desk={desk} />)}</>;
 }
-
-handOff("LATCHA_REVIEWS", (desk) => <Reviews desk={desk} />);
-
-/** Rendered once by the page so this module is part of its bundle; it draws nothing itself. */
-export default function ReviewsTab() { return null; }

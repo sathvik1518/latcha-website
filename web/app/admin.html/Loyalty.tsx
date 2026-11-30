@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { act, auth, clearError, Empty, failure, handOff, Icon, initial, Skeleton, type Desk } from "./desk";
+import { act, auth, Empty, failure, Icon, initial, Skeleton, type Desk } from "./desk";
 
 type Rules = components["schemas"]["PointRules"];
 type Customer = components["schemas"]["AdminCustomer"];
@@ -45,7 +45,7 @@ function RulesCard({ start, desk }: { start: Rules; desk: Desk }) {
     signup_bonus: v("signup_bonus"), visit_points: v("visit_points"), redeem_points: Math.max(1, v("redeem_points")),
     redeem_rupees: Math.max(1, v("redeem_rupees")), birthday_points: v("birthday_points"),
     comeback_days: Math.max(2, v("comeback_days")), comeback_points: v("comeback_points"),
-  }, () => { clearError(); say("Saved ✓ The website uses these numbers now.", 3000); });
+  }, () => { desk.clear(); say("Saved ✓ The website uses these numbers now.", 3000); });
 
   return (
     <div className="card lyr">
@@ -77,7 +77,7 @@ function CustomerCard({ start, desk }: { start: Customer; desk: Desk }) {
     const d = delta.current!, n = note.current!, by = parseInt(d.value, 10);
     if (!by) return;
     void act(desk, api.POST("/api/admin/customers/{cid}/adjust", { params: { path: { cid: start.id } }, body: { delta: by, note: n.value.trim() }, headers: auth() }),
-      (x) => { setPoints(x.points); d.value = ""; n.value = ""; clearError(); say("Done ✓", 2000); });
+      (x) => { setPoints(x.points); d.value = ""; n.value = ""; desk.clear(); say("Done ✓", 2000); });
   };
   const c = start;
   const meta = `${plural(c.orders, "order")} · ${plural(c.visits, "visit day")}${c.last_visit ? ` · last ${c.last_visit}` : ""}`;
@@ -142,7 +142,7 @@ function FamRow({ f }: { f: Fam }) {
   );
 }
 
-function Loyalty({ desk }: { desk: Desk }) {
+export default function Loyalty({ desk }: { desk: Desk }) {
   const [data, setData] = useState<{ rules: Rules; customers: Customer[]; fam: Fam[] } | null>(null);   // null: still loading
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -157,7 +157,7 @@ function Loyalty({ desk }: { desk: Desk }) {
   }, [desk]);
 
   if (failed) return null;   // the old page cleared the list and showed the error above it
-  if (!data) return <Skeleton desk={desk} />;
+  if (!data) return <Skeleton />;
   return (
     <>
       <RulesCard start={data.rules} desk={desk} />
@@ -175,8 +175,3 @@ function Loyalty({ desk }: { desk: Desk }) {
     </>
   );
 }
-
-handOff("LATCHA_FAM", (desk) => <Loyalty desk={desk} />);
-
-/** Rendered once by the page so this module is part of its bundle; it draws nothing itself. */
-export default function LoyaltyTab() { return null; }

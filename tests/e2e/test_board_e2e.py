@@ -38,14 +38,15 @@ def test_board_lanes_follow_the_order_and_can_switch_to_a_list(page: Page, admin
 
 def test_wait_time_turns_amber_then_red(page: Page, admin_password):
     page.set_viewport_size({"width": 1280, "height": 900})
+    page.clock.install()   # the browser's clock, which this test moves on; the screen's own refresh redraws the cards
     who = unique("E2E Wait")
     place_order(page, who, "98777 70002")
     admin_login(page, admin_password)
     chip = page.locator(".card", has_text=who).locator(".wait")
     expect(chip).to_have_count(1)
     assert "amber" not in (chip.get_attribute("class") or "") and "red" not in (chip.get_attribute("class") or "")
-    for minutes, cls in ((12, "amber"), (25, "red")):
-        page.evaluate("""(m)=>{var o=window.__utc||(window.__utc=window.utc);window.utc=function(t){return new Date(o(t).getTime()-m*60000)};renderOrders({})}""", minutes)
+    for minutes, cls in ((12, "amber"), (13, "red")):   # 12 minutes in this step, then 25
+        page.clock.fast_forward(minutes * 60_000)
         expect(page.locator(".card", has_text=who).locator(f".wait.{cls}")).to_have_count(1)
     expect(page.locator(".card.w-red", has_text=who)).to_have_count(1)
 
