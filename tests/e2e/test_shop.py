@@ -157,6 +157,35 @@ def test_wrong_admin_password_is_refused(page: Page):
     expect(page.locator("#app")).to_be_hidden()
 
 
+def test_owner_sign_in_eye_retry_log_out_and_back_in(page: Page, admin_password):
+    """The sign-in's small moments, old page and Next.js alike: eye, wrong password, open, log out, sign in again."""
+    page.goto("/admin.html")
+    expect(page.locator("#gh")).to_contain_text(re.compile(r"^(Still up|Good (morning|afternoon|evening|night)), owner$"))
+    expect(page.locator("#gtip")).to_contain_text("💡")
+    page.fill("#p", "secret")
+    page.click("#eye")
+    expect(page.locator("#p")).to_have_attribute("type", "text")
+    expect(page.locator("#eye")).to_have_attribute("aria-pressed", "true")
+    page.click("#eye")
+    expect(page.locator("#p")).to_have_attribute("type", "password")
+    page.fill("#u", "owner")
+    page.click("#login button")
+    expect(page.locator("#lerr")).to_contain_text("Wrong username or password")
+    expect(page.locator("#lbt")).to_have_text("Open the shop")
+    page.fill("#p", admin_password)
+    page.click("#login button")
+    expect(page.locator("#app")).to_be_visible()
+    expect(page.locator("#gate")).to_be_hidden()
+    page.click("#out")
+    expect(page.locator("#gate")).to_be_visible()
+    expect(page.locator("#gh")).to_contain_text("owner")              # the greeting is back, not "We are open!"
+    expect(page.locator("#login button")).to_be_enabled()
+    page.fill("#u", "owner")
+    page.fill("#p", admin_password)
+    page.click("#login button")
+    expect(page.locator("#app")).to_be_visible()
+
+
 def test_admin_api_needs_a_login(page: Page):
     for path in ("/api/admin/orders", "/api/admin/reviews", "/api/admin/menu"):
         assert page.request.get(path).status == 401
