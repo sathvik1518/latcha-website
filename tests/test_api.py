@@ -696,6 +696,20 @@ def test_fam_and_tracking_lookups_are_limited_per_network(c, monkeypatch):
     assert c.post("/api/fam/card", json={"phone": "9400000001"}, headers={"x-real-ip": "198.51.100.50"}).status_code == 200
 
 
+def test_wrong_passwords_are_limited_per_network(c, monkeypatch):
+    monkeypatch.setattr(_gs(), "login_fails_per_hour", 3)
+    here, owner = {"x-real-ip": "203.0.113.60"}, {"username": "owner", "password": "correct horse battery"}
+    assert c.post("/api/admin/login", json=owner, headers=here).status_code == 200      # right passwords never count
+    for _ in range(3):
+        assert c.post("/api/admin/login", json={**owner, "password": "wrong"}, headers=here).status_code == 401
+    assert c.post("/api/admin/login", json=owner, headers=here).status_code == 429      # even a right guess, once over
+    assert c.post("/api/admin/login", json=owner, headers={"x-real-ip": "198.51.100.60"}).status_code == 200
+    # customer logins are counted separately from the owner's
+    for _ in range(3):
+        assert c.post("/api/customers/login", json={"phone": "9400000009", "password": "nope123"}, headers=here).status_code == 401
+    assert c.post("/api/customers/login", json={"phone": "9400000009", "password": "nope123"}, headers=here).status_code == 429
+
+
 def test_tracking_code_needs_the_server_secret(monkeypatch):
     from app import routes
     real = routes.track_code(7)
