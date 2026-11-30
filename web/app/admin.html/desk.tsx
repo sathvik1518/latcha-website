@@ -35,6 +35,11 @@ export const Icon = ({ name }: { name: string }) => (
     dangerouslySetInnerHTML={{ __html: icons[name] ?? "" }} />
 );
 
+/** The old empty(em, h, p) card. */
+export const Empty = ({ em, h, p }: { em: string; h: string; p: string }) => (
+  <div className="card empty"><div className="em">{em}</div><h3>{h}</h3><p>{p}</p></div>
+);
+
 /** While loading: the old skeleton cards. */
 export const Skeleton = ({ desk }: { desk: Desk }) => <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: desk.skeleton }} />;
 

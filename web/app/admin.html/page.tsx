@@ -8,6 +8,7 @@ import ReviewsTab from "./Reviews";
 import OutletsTab from "./Outlets";
 import DashboardTab from "./Dashboard";
 import MenuTab from "./Menu";
+import LoyaltyTab from "./Loyalty";
 import "./legacy.css";
 import "./react-hosts.css";
 
@@ -50,6 +51,7 @@ export default function OwnerDesk() {
         <OutletsTab />
         <DashboardTab />
         <MenuTab />
+        <LoyaltyTab />
       </main>
       <Legacy html={parts.tail} />
       {/* a classic script, as before: it finds the desk's elements by id and wires them up */}
