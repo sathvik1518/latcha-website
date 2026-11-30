@@ -55,3 +55,20 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+
+  e2e-next:                         # the same browser tests, through the Next.js build (owner desk served by Next.js)
+    needs: api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v7
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: npm ci && npm run build
+        working-directory: web
+        env: { LEGACY_ORIGIN: "http://127.0.0.1:8765" }   # the test server's fixed port (tests/e2e/conftest.py)
+      - run: python -m pytest tests/e2e -q
+        env: { E2E_VIA_NEXT: "1" }
