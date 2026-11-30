@@ -1,16 +1,9 @@
-// The owner desk (plan Step 3). The sign-in and the Dashboard, Reviews, Menu and Outlets tabs are typed React components; the rest is still the old page's
-// markup, styles and script, copied in from site/admin.html by scripts/import-legacy.mjs. More parts follow one at a time.
+// The owner desk (plan Step 3), all typed React (OwnerDesk.tsx and its tabs). From the old page (site/admin.html) it still
+// takes its styles, the sign-in drawing and the icon set, copied in by scripts/import-legacy.mjs.
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import parts from "./legacy-markup";
-import OwnerSignIn from "./OwnerSignIn";
-import ReviewsTab from "./Reviews";
-import OutletsTab from "./Outlets";
-import DashboardTab from "./Dashboard";
-import MenuTab from "./Menu";
-import LoyaltyTab from "./Loyalty";
+import OwnerDesk from "./OwnerDesk";
 import "./legacy.css";
-import "./react-hosts.css";
 
 export const metadata: Metadata = {
   title: "LATCHA Owner",
@@ -24,9 +17,7 @@ export const viewport: Viewport = {
   themeColor: "#f6bfd0",
 };
 
-const Legacy = ({ html }: { html: string }) => <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: html }} />;
-
-export default function OwnerDesk() {
+export default function OwnerDeskPage() {
   return (
     <>
       {/* React puts these in <head>, as in the old page */}
@@ -42,20 +33,7 @@ export default function OwnerDesk() {
         precedence="default"
         href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap"
       />
-      <Legacy html={parts.top} />
-      <main>
-        <Legacy html={parts.welcome} />
-        <OwnerSignIn scene={parts.scene} />
-        <Legacy html={parts.app} />
-        <ReviewsTab />
-        <OutletsTab />
-        <DashboardTab />
-        <MenuTab />
-        <LoyaltyTab />
-      </main>
-      <Legacy html={parts.tail} />
-      {/* a classic script, as before: it finds the desk's elements by id and wires them up */}
-      <Script src="/owner-desk.js" strategy="afterInteractive" />
+      <OwnerDesk scene={parts.scene} />
     </>
   );
 }
