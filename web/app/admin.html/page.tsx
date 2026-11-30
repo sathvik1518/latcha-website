@@ -1,8 +1,9 @@
-// The owner desk, moved as it is (plan Step 3): same markup, styles and script as site/admin.html,
-// copied in by scripts/import-legacy.mjs. Sections become typed React components one at a time later.
+// The owner desk (plan Step 3). The sign-in is a typed React component; the rest is still the old page's
+// markup, styles and script, copied in from site/admin.html by scripts/import-legacy.mjs. More parts follow one at a time.
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import markup from "./legacy-markup";
+import parts from "./legacy-markup";
+import OwnerSignIn from "./OwnerSignIn";
 import "./legacy.css";
 
 export const metadata: Metadata = {
@@ -16,6 +17,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: "#f6bfd0",
 };
+
+const Legacy = ({ html }: { html: string }) => <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: html }} />;
 
 export default function OwnerDesk() {
   return (
@@ -33,7 +36,13 @@ export default function OwnerDesk() {
         precedence="default"
         href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap"
       />
-      <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: markup }} />
+      <Legacy html={parts.top} />
+      <main>
+        <Legacy html={parts.welcome} />
+        <OwnerSignIn scene={parts.scene} />
+        <Legacy html={parts.app} />
+      </main>
+      <Legacy html={parts.tail} />
       {/* a classic script, as before: it finds the desk's elements by id and wires them up */}
       <Script src="/owner-desk.js" strategy="afterInteractive" />
     </>
