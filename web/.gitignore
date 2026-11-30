@@ -44,3 +44,4 @@ next-env.d.ts
 /app/admin.html/legacy.css
 /app/admin.html/legacy-markup.ts
 /app/admin.html/legacy-icons.ts
+/app/admin.html/fonts.css
