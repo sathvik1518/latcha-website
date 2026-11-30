@@ -45,6 +45,9 @@ def test_menu_cards_show_prices_labelled_as_demo(page: Page):
     tags = page.locator(".item .dp")
     expect(tags.first).to_contain_text("demo price")
     assert tags.count() >= 30 and all("demo price" in x and "₹" in x for x in tags.all_inner_texts())
+    expect(page.locator("#demonote")).to_contain_text("orders are not real")   # the public demo says it is a demo
+    page.locator("#orderbtn").dispatch_event("click")   # desktop hides this button; same handler
+    expect(page.locator("#ordsmall")).to_contain_text("Demo shop")
 
 
 def test_phone_sees_order_button_on_first_screen(page: Page):
