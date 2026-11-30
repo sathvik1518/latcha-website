@@ -418,8 +418,8 @@ $("login").onsubmit=function(e){e.preventDefault();var f=$("login"),btn=f.queryS
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;[].forEach.call($("tabs").children,function(x){x.className=x===b?"on":"o"});window.scrollTo({top:0,behavior:"smooth"});load()};
 function load(){$("list").className=(tab==="orders"||tab==="reviews"||tab==="menu"||tab==="outlets")?"cols":"";$("err").textContent="";$("flash").hidden=true;$("bar").hidden=tab!=="orders";$("msearch").hidden=tab!=="menu";$("mcats").hidden=tab!=="menu";$("live").hidden=tab!=="orders"||window.innerWidth<721;var l=$("list");
   if(tab==="orders"){first=true;seen=0;sig="";l.innerHTML=SK;fetchOrders(false).catch(function(er){l.textContent="";fail(er)});return}
-  /* window.LATCHA_DASH / REVIEWS / MENU / OUTLETS are set by the Next.js owner desk, whose React tabs draw this list themselves */
-  var R={dash:window.LATCHA_DASH,reviews:window.LATCHA_REVIEWS,menu:window.LATCHA_MENU,outlets:window.LATCHA_OUTLETS}[tab];
+  /* window.LATCHA_DASH / REVIEWS / MENU / OUTLETS / FAM are set by the Next.js owner desk, whose React tabs draw this list themselves */
+  var R={dash:window.LATCHA_DASH,reviews:window.LATCHA_REVIEWS,menu:window.LATCHA_MENU,outlets:window.LATCHA_OUTLETS,fam:window.LATCHA_FAM}[tab];
   if(R){R.show(l,{skeleton:SK,load:load,fail:fail,out:out});return}
   if(tab==="dash"){loadDash();return}
   l.innerHTML=SK;

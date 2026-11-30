@@ -30,7 +30,9 @@ const [, outletCard] = cut(script, "function outletCard(o,items){", "\nshow();")
 const [, dash] = cut(script, "function renderDash(d){", "function loadDash(){");   // renderDash and dlCsv
 const [, menuFilter] = cut(script, 'var mcat="";', "function reviewCard(r){");   // mfilter and menuCats
 const [, menuCard] = cut(script, "function menuCard(i){", "function outletCard(o,items){");   // menuCard and priceBox
+const [, loyalty] = cut(script, "function loadLoyalty(l){", "function payRow(o){");   // loadLoyalty, rulesCard, custCard, famRow
 const copied = [
+  ["the loyalty tab", loyalty, "d200e4c89133", "Loyalty.tsx"],
   ["the menu search and group chips", menuFilter, "27cb7c801cf9", "Menu.tsx"],
   ["the menu card", menuCard, "1bd18949a46d", "Menu.tsx"],
   ["the dashboard", dash, "7f2245f899b3", "Dashboard.tsx"],
