@@ -131,6 +131,13 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - `import-legacy.mjs` now fingerprints both copied parts (the sign-in form and the old `reviewCard`).
 - **New browser test**, run on both: `test_owner_deletes_a_review`. Approve was already covered by `test_customer_order_and_review_then_owner_approves`.
 
+**Owner Outlets tab → React + TypeScript (2026-11-30).**
+- `web/app/admin.html/Outlets.tsx` draws the same outlet cards: status badge, "Taking orders" and "Opening soon" switches (saved at once, switched back if the save fails), hours and phone with "Save hours and phone", and the "Sold out at this outlet (n)" list.
+- `web/app/admin.html/desk.tsx` now holds what the React tabs share: the hand-off (`handOff`), the sign-in header, the old error line and 401 log-out (`act`), and the loading skeleton. Reviews uses it too.
+- In `site/admin.html`, `load()` hands a tab over when its `window.LATCHA_<TAB>` exists (Reviews, Outlets); the live page has neither, so it behaves exactly as before.
+- `import-legacy.mjs` fingerprints the old `outletCard` too.
+- **New browser test**, run on both: `test_owner_edits_an_outlet` (switch, bad phone, hours and phone, sold out, reload). It puts the outlet back afterwards, because other tests order from it.
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;
