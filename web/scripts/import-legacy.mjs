@@ -28,7 +28,11 @@ const [, scene, gside] = cut(gate, '<div class="gscene" aria-hidden="true">', '<
 const [, reviewCard] = cut(script, "function reviewCard(r){", "var CATN=");
 const [, outletCard] = cut(script, "function outletCard(o,items){", "\nshow();");
 const [, dash] = cut(script, "function renderDash(d){", "function loadDash(){");   // renderDash and dlCsv
+const [, menuFilter] = cut(script, 'var mcat="";', "function reviewCard(r){");   // mfilter and menuCats
+const [, menuCard] = cut(script, "function menuCard(i){", "function outletCard(o,items){");   // menuCard and priceBox
 const copied = [
+  ["the menu search and group chips", menuFilter, "27cb7c801cf9", "Menu.tsx"],
+  ["the menu card", menuCard, "1bd18949a46d", "Menu.tsx"],
   ["the dashboard", dash, "7f2245f899b3", "Dashboard.tsx"],
   ["the owner sign-in form", gside, "411844295a71", "OwnerSignIn.tsx"],
   ["the review card", reviewCard, "9adb33e3e500", "Reviews.tsx"],
