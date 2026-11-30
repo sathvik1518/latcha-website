@@ -506,6 +506,56 @@ def test_owner_edits_a_dish_and_customers_see_the_change(page: Page, context, ad
     assert honey["calories"] == 180 and "edited by the owner" in honey["description"], (honey, saved.value.request.post_data, saved.value.json())
 
 
+def test_owner_menu_groups_switches_and_price(page: Page, admin_password):
+    hdr = owner_token(page, admin_password)
+    items = page.request.get("/api/admin/menu", headers=hdr).json()
+    dish = next(i for i in items if i["category"] == "cloud")
+    try:
+        admin_login(page, admin_password)
+        page.click("#tabs button[data-t=menu]")
+        card = page.locator("#list .card", has_text=dish["name"])
+        expect(card).to_be_visible()
+
+        # group chips: All first, then each group in menu order
+        chips = page.locator("#mcats button")
+        expect(chips.first).to_have_text("All")
+        expect(chips.first).to_have_class("on")
+        chips.filter(has_text="Cloud").click()
+        expect(page.locator("#list .card:visible")).to_have_count(sum(i["category"] == "cloud" for i in items))
+        expect(page.locator("#list .card:visible .cat.cloud")).to_have_count(sum(i["category"] == "cloud" for i in items))
+        chips.first.click()
+        expect(page.locator("#list .card:visible")).to_have_count(len(items))
+
+        # switches save at once
+        with page.expect_response(lambda r: r.request.method == "PATCH" and r.ok):
+            card.get_by_label("On the menu").uncheck()
+        with page.expect_response(lambda r: r.request.method == "PATCH" and r.ok):
+            card.get_by_label("Best seller").click()
+        now = next(i for i in page.request.get("/api/admin/menu", headers=hdr).json() if i["id"] == dish["id"])
+        assert now["available"] is False and now["best_seller"] is (not dish["best_seller"])
+
+        # the price saves when the box is left, not on every key
+        price = card.get_by_label("Price in rupees")
+        with page.expect_response(lambda r: r.request.method == "PATCH" and r.ok) as saved:
+            price.fill("275")
+            price.press("Tab")
+        assert saved.value.request.post_data_json == {"price": 275}
+
+        # coming back: the search box is empty and every dish shows again
+        page.fill("#msearch", "no such dish")
+        expect(page.locator("#list .card:visible")).to_have_count(0)
+        page.click("#tabs button[data-t=reviews]")
+        page.click("#tabs button[data-t=menu]")
+        expect(page.locator("#msearch")).to_have_value("")
+        expect(page.locator("#list .card:visible")).to_have_count(len(items))
+        expect(page.locator("#list .card", has_text=dish["name"]).get_by_label("Price in rupees")).to_have_value("275")
+    finally:   # other tests order this menu: put the dish back
+        page.request.patch(f"/api/admin/menu/{dish['id']}", headers=hdr, data={
+            k: dish[k] for k in ("available", "best_seller", "price")})
+    back = next(i for i in page.request.get("/api/admin/menu", headers=hdr).json() if i["id"] == dish["id"])
+    assert all(back[k] == dish[k] for k in ("available", "best_seller", "price"))
+
+
 # ---------- Latcha Fam ----------
 
 def owner_token(page: Page, password: str) -> dict:
