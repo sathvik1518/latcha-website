@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { act, auth, handOff, Icon, Skeleton, type Desk } from "./desk";
+import { act, auth, Icon, Skeleton, type Desk } from "./desk";
 
 type Dash = components["schemas"]["DashOut"];
 
@@ -148,7 +148,7 @@ function Charts({ d, desk, reload }: { d: Dash; desk: Desk; reload: (days: numbe
   );
 }
 
-function Dashboard({ desk }: { desk: Desk }) {
+export default function Dashboard({ desk }: { desk: Desk }) {
   const [ask, setAsk] = useState({ days: period });   // a new object each time: even the same period loads again, as before
   const [d, setD] = useState<Dash | null>(null);   // null: loading (the old skeleton)
   const [failed, setFailed] = useState(false);
@@ -157,11 +157,6 @@ function Dashboard({ desk }: { desk: Desk }) {
   }, [desk, ask]);
 
   if (failed) return null;   // the old page cleared the list and showed the error above it
-  if (!d) return <Skeleton desk={desk} />;
+  if (!d) return <Skeleton />;
   return <Charts d={d} desk={desk} reload={(days) => { setD(null); setAsk({ days }); }} />;
 }
-
-handOff("LATCHA_DASH", (desk) => <Dashboard desk={desk} />);
-
-/** Rendered once by the page so this module is part of its bundle; it draws nothing itself. */
-export default function DashboardTab() { return null; }

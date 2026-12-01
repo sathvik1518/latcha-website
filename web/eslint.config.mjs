@@ -13,7 +13,6 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // copied from ../site/admin.html by scripts/import-legacy.mjs, not written here
-    "public/owner-desk.js",
     "app/admin.html/legacy-markup.ts",
     "app/admin.html/legacy-icons.ts",
   ]),

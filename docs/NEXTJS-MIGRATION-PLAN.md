@@ -153,6 +153,16 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - `import-legacy.mjs` fingerprints the old `menuCard`, `priceBox`, `menuCats` and `mfilter`.
 - **New browser test**, run on both: `test_owner_menu_groups_switches_and_price`. It puts the dish back afterwards. Search and "Save details" were already covered by `test_owner_edits_a_dish_and_customers_see_the_change`.
 
+**Owner desk fully React + TypeScript (2026-11-30). Step 3 is done.**
+- **Loyalty tab** (`Loyalty.tsx`): points rules (switch, seven boxes, live preview, Save rules), customers with search and add/remove points, Latcha Fam rows.
+- **Orders tab** (`Orders.tsx`): the live order screen: tiles, filters, outlet, board/list view, sound and phone alerts, order cards (status, steps, contact buttons, payment, actions), 12-second refresh, beep and banner for new orders, the new-orders count in the page title.
+- **The frame** (`OwnerDesk.tsx`): soft background, top bar (Live badge, log out), welcome line, sign-in gate, tab bar with the new-orders badge, the bar above the list, menu search, error line and banner. It opens the chosen tab; the tabs and the sign-in take plain props, with no `window` hand-offs.
+- **No old script** on the Next.js page any more. From `site/admin.html` it still takes only the styles, the shop drawing on the sign-in and the icon set; one fingerprint each guards the old markup and script, so a change there stops the build until React has it too.
+- **`site/admin.html` is back to its pre-migration version**: the hand-off lines are no longer needed anywhere. The live page behaves exactly as before.
+- **Fonts from our own domain**: the shop's own Gloock and Nunito Sans files (`/assets/fonts`), no Google Fonts call.
+- **Tests:** new `test_owner_loyalty_switch_preview_search_and_points`; `test_wait_time_turns_amber_then_red` now moves the browser clock instead of calling the old script's functions. 51 browser tests on the old page and through Next.js.
+- **Not yet:** on a reload while signed in, the Next.js page shows the sign-in gate for a moment until the page's code starts (the old page's script ran before the first paint). To look at again at the switch-over (Step 6).
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;

@@ -803,6 +803,49 @@ def test_signing_in_with_a_wrong_password_is_refused(page: Page):
     expect(page.locator("#acctbtn")).to_contain_text("Sign in")
 
 
+def test_owner_loyalty_switch_preview_search_and_points(page: Page, admin_password):
+    name, phone = unique("E2E Club"), "98765 5" + str(uuid.uuid4().int)[:4]
+    r = page.request.post("/api/customers/register", data={"name": name, "phone": phone, "password": "club-pass-123"})
+    assert r.ok, r.text()
+    admin_login(page, admin_password)
+    page.click("#tabs button[data-t=fam]")
+    card = page.locator(".lyr")
+    expect(card).to_be_visible()
+
+    # the preview line follows the boxes as you type
+    page.get_by_label("Points needed").fill("300")
+    page.get_by_label("Points per visit day").fill("20")
+    expect(card.locator(".lyprev")).to_contain_text("300 points = ₹")
+    expect(card.locator(".lyprev")).to_contain_text("in about 15 days")
+    page.get_by_label("Points per visit day").fill("0")
+    expect(card.locator(".lyprev")).to_contain_text("never (visit points are 0)")
+
+    # the switch saves at once (and goes back on)
+    switch = card.locator(".lysw input")
+    with page.expect_response(lambda r: r.request.method == "PATCH" and r.ok):
+        switch.uncheck()
+    expect(card).to_contain_text("Points are paused ✓")
+    assert page.request.get("/api/loyalty").json()["enabled"] is False
+    with page.expect_response(lambda r: r.request.method == "PATCH" and r.ok):
+        switch.check()
+    expect(card).to_contain_text("Points are on ✓")
+    assert page.request.get("/api/loyalty").json()["enabled"] is True
+
+    # search finds the customer; points can be added
+    page.get_by_label("Search customers").fill(name)
+    cust = page.locator(".card.cu", has_text=name)
+    expect(cust).to_have_count(1)
+    expect(page.locator(".card.cu")).to_have_count(1)
+    before = int(cust.locator(".pts").inner_text().split()[0].replace(",", ""))
+    cust.locator("summary").click()
+    cust.get_by_label("Points to add or remove").fill("25")
+    cust.get_by_label("Reason").fill("E2E thank you")
+    cust.get_by_role("button", name="Apply").click()
+    expect(cust).to_contain_text("Done ✓")
+    expect(cust.locator(".pts")).to_contain_text(f"{before + 25:,}")
+    expect(cust.get_by_label("Points to add or remove")).to_have_value("")
+
+
 def test_owner_edits_the_points_rules_and_the_website_follows(page: Page, context, admin_password):
     owner = context.new_page()
     admin_login(owner, admin_password)
