@@ -1,5 +1,19 @@
 {
   "regions": ["sin1"],
+  "services": {
+    "owner_desk": {
+      "root": "web"
+    },
+    "site": {
+      "root": ".",
+      "entrypoint": "index:app"
+    }
+  },
+  "rewrites": [
+    { "source": "/admin.html", "destination": { "service": "owner_desk" } },
+    { "source": "/_next/(.*)", "destination": { "service": "owner_desk" } },
+    { "source": "/(.*)", "destination": { "service": "site" } }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
