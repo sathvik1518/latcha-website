@@ -163,6 +163,24 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - **Tests:** new `test_owner_loyalty_switch_preview_search_and_points`; `test_wait_time_turns_amber_then_red` now moves the browser clock instead of calling the old script's functions. 51 browser tests on the old page and through Next.js.
 - **Not yet:** on a reload while signed in, the Next.js page shows the sign-in gate for a moment until the page's code starts (the old page's script ran before the first paint). To look at again at the switch-over (Step 6).
 
+### Step 4 decision (2026-12-01): the shop stays a plain, hand-tuned page
+Measured before building: the shop page as it is, through Next.js, against today's page. Both compressed, throw-away database, a mid-range phone on slow 4G (4× slower CPU), median of 5 runs:
+
+| | Today | Through Next.js |
+|---|---|---|
+| LCP (main content visible) | **1.80 s** | 2.66 s (47% slower) |
+| FCP | 1.00 s | 1.14 s |
+| Load event | 5.1 s | 6.5 s |
+| HTML sent | 68 KB | 141 KB |
+| All bytes | 971 KB | 1,228 KB |
+
+Next.js sends every page twice (as HTML and as React's data for the page) plus React's own code. For a 250 KB page that costs more than React gives back, and turning the parts into real React components would keep both costs. Speed and "no decrements" come first, so:
+- **The shop (`site/index.html`) stays as it is**, served as a static page. Steps 4 and 5 below are dropped.
+- **Next.js serves the owner desk only** (Step 3, done), where React makes the code easier to change and a few kilobytes matter less.
+- **Step 6 becomes:** route `/admin.html` to the Next.js owner desk; everything else stays as today.
+
+<details><summary>The original Steps 4 and 5 (dropped)</summary>
+
 ### Step 4: shop page, the plain parts
 - Sent as ready-made HTML (server components):
   - footer;
@@ -183,9 +201,11 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - They load in the order the first screen needs, and nothing below the fold competes with the hero.
 - They are checked against the screenshots and recordings, and on a real phone. You approve them before they ship.
 
-### Step 6: switch over
-- Vercel routes `/` to the Next.js page.
-- The old page stays reachable at `/classic` for a week.
+</details>
+
+### Step 6: switch over (owner desk only)
+- Vercel routes `/admin.html` to the Next.js owner desk; the shop and the API stay as they are.
+- The old owner page stays reachable for a week.
 - Roll-back: "Promote previous deployment" in Vercel, which takes about 30 seconds.
 - Measure speed on live and compare with the targets.
 
