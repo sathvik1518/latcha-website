@@ -168,6 +168,17 @@ def test_site_is_served_with_the_api(c):
 def test_cache_headers(c):
     assert "s-maxage" in c.get("/api/menu").headers["cache-control"]
     assert tok(c) and c.get("/api/admin/orders", headers=tok(c)).headers["cache-control"] == "no-store"
+    for page in ("/", "/admin.html"):   # the pages: from Vercel's edge, browsers re-check every time
+        cc = c.get(page).headers["cache-control"]
+        assert "s-maxage=86400" in cc and "max-age=0" in cc, cc
+    assert "s-maxage=86400" not in c.get("/does-not-exist").headers.get("cache-control", "")
+
+
+def test_site_file_types(c):
+    for path, kind in (("/assets/cup-ube.webp", "image/webp"), ("/manifest.webmanifest", "application/manifest+json")):
+        assert c.get(path).headers["content-type"] == kind, path
+    font = next((pathlib.Path(__file__).parents[1] / "site/assets/fonts").glob("*.woff2")).name
+    assert c.get(f"/assets/fonts/{font}").headers["content-type"] == "font/woff2"
 
 
 # ---------- outlets ----------
