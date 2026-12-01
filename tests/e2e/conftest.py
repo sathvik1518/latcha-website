@@ -26,7 +26,7 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-VIA_NEXT = os.environ.get("E2E_VIA_NEXT") == "1"
+VIA_NEXT = os.environ.get("E2E_VIA_NEXT", "1") == "1"   # the owner desk only exists in the Next.js build (web/)
 
 
 def _next_server(tmp_path_factory):
@@ -55,8 +55,9 @@ def _next_server(tmp_path_factory):
 def live_server(tmp_path_factory):
     db = tmp_path_factory.mktemp("db") / "e2e.db"
     log = tmp_path_factory.mktemp("log") / "server.log"
-    # E2E_VIA_NEXT=1: the browser talks to the Next.js build in web/, which passes unmoved pages to this server.
+    # By default the browser talks to the Next.js build in web/, which passes unmoved pages to this server.
     # Next.js reads that address at build time, so build it with LEGACY_ORIGIN=http://127.0.0.1:8765.
+    # E2E_VIA_NEXT=0 skips Next.js: the shop tests still run, the owner-desk ones cannot.
     port = 8765 if VIA_NEXT else _free_port()
     env = {
         **os.environ,

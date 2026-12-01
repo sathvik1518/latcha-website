@@ -1,6 +1,6 @@
 "use client";
 // The owner sign-in, as a typed React component. Same markup, texts and moments as the old page
-// (site/admin.html; scripts/import-legacy.mjs stops the build if that form changes without this file).
+// (site/admin.html, removed 2026-12-01).
 // The frame (OwnerDesk.tsx) shows it while signed out; each time it shows again (first load, log out) it starts fresh,
 // and a successful sign-in hands the token back through onSignedIn.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";

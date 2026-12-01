@@ -1,7 +1,7 @@
 "use client";
 // The whole owner desk, as typed React: the frame the old script's show(), load() and tab bar drew (soft background, top bar,
 // welcome line, sign-in gate, tab bar, the bar above the list, search, error line, banner) and the tab that is open.
-// Same markup, ids, classes and moments as site/admin.html (scripts/import-legacy.mjs stops the build if that page changes).
+// Same markup, ids, classes and moments as site/admin.html (removed 2026-12-01).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api/client";
 import { session, type Desk } from "./desk";

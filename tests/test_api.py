@@ -159,7 +159,7 @@ def test_cors(c):
 def test_site_is_served_with_the_api(c):
     home = c.get("/")
     assert home.status_code == 200 and "LATCHA" in home.text and "/api" in home.text
-    assert c.get("/admin.html").status_code == 200
+    assert c.get("/admin.html").status_code == 404   # the owner desk is the Next.js service now (vercel.json)
     assert c.get("/assets/logo.png").headers["content-type"] == "image/png"
     assert c.get("/does-not-exist").status_code == 404
     assert c.get("/api/does-not-exist").status_code == 404
@@ -168,9 +168,8 @@ def test_site_is_served_with_the_api(c):
 def test_cache_headers(c):
     assert "s-maxage" in c.get("/api/menu").headers["cache-control"]
     assert tok(c) and c.get("/api/admin/orders", headers=tok(c)).headers["cache-control"] == "no-store"
-    for page in ("/", "/admin.html"):   # the pages: from Vercel's edge, browsers re-check every time
-        cc = c.get(page).headers["cache-control"]
-        assert "s-maxage=86400" in cc and "max-age=0" in cc, cc
+    cc = c.get("/").headers["cache-control"]   # the shop page: from Vercel's edge, browsers re-check every time
+    assert "s-maxage=86400" in cc and "max-age=0" in cc, cc
     assert "s-maxage=86400" not in c.get("/does-not-exist").headers.get("cache-control", "")
 
 
