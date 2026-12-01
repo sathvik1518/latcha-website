@@ -161,7 +161,7 @@ Measure again and compare screenshots. This alone may meet the 2.5 s target.
 - **`site/admin.html` is back to its pre-migration version**: the hand-off lines are no longer needed anywhere. The live page behaves exactly as before.
 - **Fonts from our own domain**: the shop's own Gloock and Nunito Sans files (`/assets/fonts`), no Google Fonts call.
 - **Tests:** new `test_owner_loyalty_switch_preview_search_and_points`; `test_wait_time_turns_amber_then_red` now moves the browser clock instead of calling the old script's functions. 51 browser tests on the old page and through Next.js.
-- **Not yet:** on a reload while signed in, the Next.js page shows the sign-in gate for a moment until the page's code starts (the old page's script ran before the first paint). To look at again at the switch-over (Step 6).
+- **Fixed (2026-12-01):** a reload while signed in no longer flashes the sign-in gate: a tiny inline script in `page.tsx` hides it before the first paint, as the old page's script did, and `OwnerDesk.tsx` removes that once it has decided. Test: `test_reload_while_signed_in_never_shows_the_sign_in`.
 
 ### Step 4 decision (2026-12-01): the shop stays a plain, hand-tuned page
 Measured before building: the shop page as it is, through Next.js, against today's page. Both compressed, throw-away database, a mid-range phone on slow 4G (4× slower CPU), median of 5 runs:
