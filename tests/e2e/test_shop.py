@@ -215,6 +215,19 @@ def test_bot_review_with_filled_trap_field_is_not_stored(page: Page, admin_passw
     assert spammer not in [x["author"] for x in reviews]
 
 
+def test_reload_while_signed_in_never_shows_the_sign_in(page: Page, admin_password):
+    admin_login(page, admin_password)
+    # before the page's own code runs (here: never, its scripts are blocked), the gate must already be hidden
+    page.route("**/_next/static/**/*.js", lambda r: r.abort())
+    page.reload(wait_until="domcontentloaded")
+    expect(page.locator("#gate")).to_be_hidden()
+    page.unroute("**/_next/static/**/*.js")
+    page.reload()
+    expect(page.locator("#app")).to_be_visible()
+    page.click("#out")   # signed out: the gate is back, on screen
+    expect(page.locator("#gate")).to_be_visible()
+
+
 def test_owner_deletes_a_review(page: Page, admin_password):
     author = unique("E2E Deleted")
     r = page.request.post("/api/reviews", data={"author": author, "rating": 3, "text": "Please delete me"})

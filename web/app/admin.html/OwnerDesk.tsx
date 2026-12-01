@@ -80,6 +80,8 @@ export default function OwnerDesk({ scene }: { scene: string }) {
     return () => { clearTimeout(welT.current); clearTimeout(flashT.current); };
   }, [show]);
   useEffect(() => { document.body.classList.toggle("locked", !on); }, [on]);
+  // page.tsx hid the gate before the first paint for a reload while signed in; once signed out the gate shows again
+  useEffect(() => { if (on || !session.get()) document.getElementById("gate-hide")?.remove(); }, [on]);
 
   // what each tab is given; a late answer from a tab already left stays quiet, as the old tab checks did
   const desk = useMemo<Desk>(() => {

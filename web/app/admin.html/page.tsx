@@ -19,6 +19,8 @@ export const viewport: Viewport = {
   themeColor: "#f6bfd0",
 };
 
+const GATE_HIDE = `try{if(sessionStorage.getItem("tk")){var s=document.createElement("style");s.id="gate-hide";s.textContent="#gate{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
+
 export default function OwnerDeskPage() {
   return (
     <>
@@ -27,6 +29,9 @@ export default function OwnerDeskPage() {
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="mobile-web-app-capable" content="yes" />
+      {/* still signed in from before (a reload)? hide the sign-in gate before the first paint, as the old page's script did;
+          OwnerDesk removes this style once it has decided (desk shown, or signed out) */}
+      <script dangerouslySetInnerHTML={{ __html: GATE_HIDE }} />
       <OwnerDesk scene={parts.scene} />
     </>
   );
