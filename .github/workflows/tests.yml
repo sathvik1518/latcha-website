@@ -28,17 +28,6 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest tests -q --ignore=tests/e2e
 
-  e2e:
-    needs: api                      # the browser test runs only if the API tests are green
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: { python-version: "3.13" }
-      - run: pip install -r requirements-dev.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python -m pytest tests/e2e -q
-
   web:                              # the Next.js front end in web/: types match the API, lint, type-check, build
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: web } }
@@ -56,7 +45,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
-  e2e-next:                         # the same browser tests, through the Next.js build (owner desk served by Next.js)
+  e2e:                              # the browser tests, through the Next.js build (it serves the owner desk, as live)
     needs: api
     runs-on: ubuntu-latest
     steps:
@@ -71,4 +60,3 @@ jobs:
         working-directory: web
         env: { LEGACY_ORIGIN: "http://127.0.0.1:8765" }   # the test server's fixed port (tests/e2e/conftest.py)
       - run: python -m pytest tests/e2e -q
-        env: { E2E_VIA_NEXT: "1" }
