@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { act, auth, clearError, failure, handOff, Icon, Skeleton, type Desk } from "./desk";
+import { act, auth, failure, Icon, Skeleton, type Desk } from "./desk";
 
 type Outlet = components["schemas"]["OutletAdminOut"];
 type Item = components["schemas"]["MenuItemOut"];
@@ -28,13 +28,13 @@ function OutletCard({ start, items, desk }: { start: Outlet; items: Item[]; desk
   };
   const saveTimes = () => patch(
     { opens: opens.current?.value, closes: closes.current?.value, phone: phone.current?.value },
-    (x) => { setO(x); clearError(); });
+    (x) => { setO(x); desk.clear(); });
   const soldOut = (id: number, v: boolean) => {
     const tick = (on: boolean) => setTicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
     tick(v);
     void act(desk, api.PUT("/api/admin/outlets/{outlet_id}/sold-out/{item_id}",
       { params: { path: { outlet_id: o.id, item_id: id } }, body: { sold_out: v }, headers: auth() }),
-      (x) => { setSoldCount(x.sold_out.length); clearError(); }, () => tick(!v));
+      (x) => { setSoldCount(x.sold_out.length); desk.clear(); }, () => tick(!v));
   };
 
   return (
@@ -68,7 +68,7 @@ function OutletCard({ start, items, desk }: { start: Outlet; items: Item[]; desk
   );
 }
 
-function Outlets({ desk }: { desk: Desk }) {
+export default function Outlets({ desk }: { desk: Desk }) {
   const [data, setData] = useState<{ outlets: Outlet[]; items: Item[] } | null>(null);   // null: still loading
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -83,11 +83,6 @@ function Outlets({ desk }: { desk: Desk }) {
   }, [desk]);
 
   if (failed) return null;   // the old page cleared the list and showed the error above it
-  if (!data) return <Skeleton desk={desk} />;
+  if (!data) return <Skeleton />;
   return <>{data.outlets.map((o) => <OutletCard key={o.id} start={o} items={data.items} desk={desk} />)}</>;
 }
-
-handOff("LATCHA_OUTLETS", (desk) => <Outlets desk={desk} />);
-
-/** Rendered once by the page so this module is part of its bundle; it draws nothing itself. */
-export default function OutletsTab() { return null; }

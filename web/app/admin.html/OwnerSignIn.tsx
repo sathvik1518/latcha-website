@@ -1,18 +1,10 @@
 "use client";
 // The owner sign-in, as a typed React component. Same markup, texts and moments as the old page
 // (site/admin.html; scripts/import-legacy.mjs stops the build if that form changes without this file).
-// The rest of the desk is still the old script; this file and it talk through two small hand-offs:
-//   window.LATCHA_SIGNIN.reset()  the old script calls it when the gate shows again (first load, log out)
-//   window.T + window.show()      we set the token and ask the old script to open the desk
+// The frame (OwnerDesk.tsx) shows it while signed out; each time it shows again (first load, log out) it starts fresh,
+// and a successful sign-in hands the token back through onSignedIn.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { api } from "@/lib/api/client";
-
-type LegacyDesk = Window & { T?: string; show?: () => void; LATCHA_SIGNIN?: { reset: () => void } };
-const desk = () => window as LegacyDesk;
-
-// Registered while this module loads, before the old script runs, so it knows to leave the sign-in to us.
-const resetListeners = new Set<() => void>();
-if (typeof window !== "undefined") desk().LATCHA_SIGNIN = { reset: () => resetListeners.forEach((f) => f()) };
 
 const TIPS: ReactNode[] = [
   <>Press <b>🔔 Sound</b> once on the Orders tab, and every new order beeps.</>,
@@ -33,7 +25,7 @@ const errorText = (error: unknown): string => {
   return typeof detail === "string" ? detail : "Request failed";
 };
 
-export default function OwnerSignIn({ scene }: { scene: string }) {
+export default function OwnerSignIn({ scene, shown, onSignedIn }: { scene: string; shown: boolean; onSignedIn: (token: string) => void }) {
   const [hello, setHello] = useState("Good morning");   // the old page's text until the browser knows the time
   const [opening, setOpening] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,16 +38,16 @@ export default function OwnerSignIn({ scene }: { scene: string }) {
   const form = useRef<HTMLFormElement>(null);
 
   // first load and every log out: fresh greeting and tip, button ready (what the old gateReset did)
+  // (in the browser only: the time and the random tip must not differ between the server's HTML and the page)
   useEffect(() => {
+    if (!shown) return;
     const reset = () => {
       document.body.classList.remove("opening");
       setOpening(false); setHello(greeting()); setLabel("Open the shop"); setBusy(false);
       setTip(TIPS[Math.floor(Math.random() * TIPS.length)]);
     };
     reset();
-    resetListeners.add(reset);
-    return () => { resetListeners.delete(reset); };
-  }, []);
+  }, [shown]);
 
   const capsHint = (e: KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState("CapsLock"));
   const toggleEye = () => setShowPw((s) => !s);
@@ -73,22 +65,21 @@ export default function OwnerSignIn({ scene }: { scene: string }) {
       if (f) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
       return;
     }
-    try { sessionStorage.setItem("tk", data.access_token); } catch { /* private mode: the desk still opens */ }
     setPassword("");
     document.body.classList.add("opening");
     setOpening(true); setLabel("Welcome 💗");
     const wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 950;
-    setTimeout(() => { window.scrollTo(0, 0); desk().T = data.access_token; desk().show?.(); }, wait);
+    setTimeout(() => { window.scrollTo(0, 0); onSignedIn(data.access_token); }, wait);
   }
 
   return (
-    <section id="gate" aria-label="Owner sign in">
+    <section id="gate" aria-label="Owner sign in" hidden={!shown}>
       <div className="gscene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: scene }} />
       <div className="gside">
         <div className="eyebrow">Behind the counter</div>
         <h1 id="gh">{opening ? <>We are <em>open!</em></> : <>{hello}, <em>owner</em></>}</h1>
         <p className="gsub" id="gsub">{opening ? "Setting up your counter…" : "Sign in to open the shop for today."}</p>
-        <form id="login" className="card glass" ref={form} onSubmit={signIn}>
+        <form id="login" className="card glass" ref={form} onSubmit={signIn} hidden={!shown}>
           <div className="gtag"><span>Staff only</span><i></i></div>
           <div className="fld">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.500 4.200-7 8-7s7 2.500 8 7" /></svg>
