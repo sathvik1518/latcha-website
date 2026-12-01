@@ -1,6 +1,6 @@
 "use client";
 // The owner desk's Loyalty tab, as a typed React component: Latcha points rules, customers, Latcha Fam.
-// Same cards, fields, texts and moments as the old page (loadLoyalty, rulesCard, custCard and famRow in site/admin.html).
+// Same cards, fields, texts and moments as the old page (loadLoyalty, rulesCard, custCard and famRow in site/admin.html, removed 2026-12-01).
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";

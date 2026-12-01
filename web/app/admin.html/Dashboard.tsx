@@ -1,6 +1,6 @@
 "use client";
 // The owner desk's Dashboard tab, as a typed React component. Same tiles, charts, lists, notes and texts as the old page
-// (renderDash in site/admin.html; scripts/import-legacy.mjs stops the build if that changes without this file).
+// (renderDash in the old page, site/admin.html, removed 2026-12-01).
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";

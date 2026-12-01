@@ -1,6 +1,6 @@
-// The owner desk (plan Step 3), all typed React (OwnerDesk.tsx and its tabs). From the old page (site/admin.html) it still
-// takes its styles, the sign-in drawing and the icon set, and from the shop (site/index.html) its self-hosted fonts,
-// all copied in by scripts/import-legacy.mjs.
+// The owner desk (plan Step 3), all typed React (OwnerDesk.tsx and its tabs). Its styles, sign-in drawing and icon set
+// (legacy.css, legacy-markup.ts, legacy-icons.ts) came from the old page, site/admin.html, removed 2026-12-01; its
+// self-hosted fonts are copied from the shop (site/index.html) by scripts/import-legacy.mjs.
 import type { Metadata, Viewport } from "next";
 import parts from "./legacy-markup";
 import OwnerDesk from "./OwnerDesk";

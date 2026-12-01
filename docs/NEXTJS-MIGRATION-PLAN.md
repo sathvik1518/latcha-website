@@ -215,6 +215,7 @@ Next.js sends every page twice (as HTML and as React's data for the page) plus R
   - a wrong password shows "Wrong username or password";
   - `/` is the exact committed shop page (previews alone add Vercel's feedback-toolbar script); `/api/menu`, `/api/outlets`, images, manifests and the service worker come from Python as before; unknown paths still 404.
 - **Not changed:** the old `site/admin.html` stays in the repository: the owner desk still takes its styles, drawing and icons from it, and the old-page browser tests keep running. Removing it (and committing the generated files instead) is a later clean-up, once the new desk has run live for a while.
+- **Done (2026-12-01):** live since PRs #13 and #14 (owner signed in on production). `site/admin.html` is removed: its styles, sign-in drawing and icons are committed in `web/app/admin.html/` (`legacy.css`, `legacy-markup.ts`, `legacy-icons.ts`), `scripts/import-legacy.mjs` now only copies the shop's fonts, and CI runs the browser tests once, through the Next.js build. The old page stays in the git history.
 
 ## 4. Decisions needed from you
 1. **Is a `web/` folder in this repository OK** for the Next.js front end? It isn't a second project or a copy; the old `site/` folder is removed once Step 6 is done.

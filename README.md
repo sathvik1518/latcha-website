@@ -140,7 +140,7 @@ python scripts/init_db.py
 python -m uvicorn app.main:app --port 8000 --reload
 ```
 
-Open **http://localhost:8000**. No database account needed: it uses a small local file (`dev.db`). To try the owner screen, copy `.env.example` to `.env` and fill in `ADMIN_PASSWORD_HASH` and `JWT_SECRET` (see [Connect Neon](#-connect-neon-the-real-database)), then open **/admin.html**.
+Open **http://localhost:8000**. No database account needed: it uses a small local file (`dev.db`). To try the owner screen, copy `.env.example` to `.env` and fill in `ADMIN_PASSWORD_HASH` and `JWT_SECRET` (see [Connect Neon](#-connect-neon-the-real-database)), then, in a second terminal, `cd web`, `npm install` and `npm run dev`, and open **http://localhost:3000/admin.html** (the owner desk is the Next.js app in `web/`; it passes everything else to the server on port 8000).
 
 Run the tests any time: `python -m pytest -q` (browser tests need `playwright install chromium` once).
 
