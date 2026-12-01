@@ -1,4 +1,5 @@
 import logging
+import mimetypes
 import os
 import pathlib
 from fastapi import FastAPI, Request
@@ -36,6 +37,10 @@ async def headers(request: Request, call_next):
     elif p == "/api/menu" and request.method == "GET":
         # shared cache: fast menu even while Neon is waking up; edits show within ~1 minute
         resp.headers["Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=300"
+    elif request.method == "GET" and resp.status_code == 200 and resp.headers.get("content-type", "").startswith("text/html"):
+        # the pages are the same for everyone until the next deploy (which starts a fresh cache): Vercel serves them
+        # from the nearest edge, without waiting for this function; browsers still re-check every time
+        resp.headers["Cache-Control"] = "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800"
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return resp
@@ -52,6 +57,10 @@ def health():
         c.execute(text("select 1"))
     return {"ok": True}
 
+
+# Missing from the server's own type list on Vercel: these went out as application/octet-stream.
+for ext, kind in ((".webp", "image/webp"), (".woff2", "font/woff2"), (".webmanifest", "application/manifest+json")):
+    mimetypes.add_type(kind, ext)
 
 # The website. API routes above win; anything else is looked up in site/.
 # Unknown paths reach the app and return a normal 404.
