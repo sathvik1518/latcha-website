@@ -205,9 +205,16 @@ Next.js sends every page twice (as HTML and as React's data for the page) plus R
 
 ### Step 6: switch over (owner desk only)
 - Vercel routes `/admin.html` to the Next.js owner desk; the shop and the API stay as they are.
-- The old owner page stays reachable for a week.
 - Roll-back: "Promote previous deployment" in Vercel, which takes about 30 seconds.
 - Measure speed on live and compare with the targets.
+
+**How (2026-12-01): Vercel Services, one project.** `vercel.json` declares two services, `owner_desk` (`web/`, Next.js) and `site` (the repository root, FastAPI `index:app`), with one ordered route table: `/admin.html` and `/_next/*` go to the owner desk, everything else to the site. Both build and ship together on every deployment, so every preview tests the whole thing and a roll-back undoes both. Services is in beta on Vercel.
+- **The rate limits stay right:** `/api` goes straight to the Python service, so `x-real-ip` is still each visitor's own address (the must-check above).
+- **Checked on the preview** (protected, reached with `vercel curl` and the CLI's short-lived token):
+  - `/admin.html` comes from Next.js; its 6 scripts load as JavaScript; fonts from `/assets/fonts`, 0 Google requests; no console errors;
+  - a wrong password shows "Wrong username or password";
+  - `/` is the exact committed shop page (previews alone add Vercel's feedback-toolbar script); `/api/menu`, `/api/outlets`, images, manifests and the service worker come from Python as before; unknown paths still 404.
+- **Not changed:** the old `site/admin.html` stays in the repository: the owner desk still takes its styles, drawing and icons from it, and the old-page browser tests keep running. Removing it (and committing the generated files instead) is a later clean-up, once the new desk has run live for a while.
 
 ## 4. Decisions needed from you
 1. **Is a `web/` folder in this repository OK** for the Next.js front end? It isn't a second project or a copy; the old `site/` folder is removed once Step 6 is done.
