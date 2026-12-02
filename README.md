@@ -65,7 +65,7 @@ No framework on the front. A small FastAPI server behind it. One database. Every
 
 | | |
 |---|---|
-| 🥤 **A cup you can play with** | The hero cup floats and tilts with your mouse or phone. One flavour tap turns the whole background from rose to matcha green. |
+| 🥤 **A cup you can play with** | The hero cup floats and tilts with your mouse, or with an Android phone as you tilt it (iPhones get a gentle sway instead, so Safari never asks for motion access). One flavour tap turns the whole background from rose to matcha green. |
 | 🎬 **A scroll that tells a story** | Cups, the matcha tin on marble, then the pour. Smooth scroll, no jumps. |
 | 🛒 **A real shop** | 33 dishes, a cart, outlets with "Open now", reviews held until approved. |
 | 💳 **UPI or cash** | Pay by UPI or at delivery. Demo mode today; Razorpay when you add keys. |
@@ -126,7 +126,8 @@ No framework on the front. A small FastAPI server behind it. One database. Every
 - **Tracking links** carry a secret code made from the server key. A wrong code and a missing order look identical.
 - **Payments** are signed (Razorpay) and checked on the server.
 - **Reviews** wait for the owner before they show.
-- **Tests:** 152 automatic tests (108 API, 44 real-browser) run on every push, on a throw-away database. They never touch the live site.
+- **Locked-down pages:** a Content-Security-Policy lets the pages load only from the services they use (the 3D models, Google's 3D decoder, Razorpay), and no other site can show LATCHA inside a frame.
+- **Tests:** 173 automatic tests (120 API, 53 real-browser) run on every push, on a throw-away database. They never touch the live site.
 
 <br>
 
@@ -317,6 +318,8 @@ Admin → **Dashboard** shows the last 1, 7, 30 or 90 days. Everything is counte
 - **3D cherries and leaves:** Google's `model-viewer`. The 3D files load from the internet; flat pictures show until they arrive.
 - **Speed:** 3D objects start one at a time, lower pictures load as you scroll near them, the scroll story only redraws while visible. `speed-changes.patch` holds only these edits so you can undo them with `git apply -R speed-changes.patch`.
 - **Pictures:** phone photos are stored upright. Rotate a phone photo properly before saving it as WebP, or it can show sideways.
+- **Served straight from Vercel's network:** the shop page, pictures, fonts and app files are plain files on Vercel's servers, so the page shows in about a third of a second and never waits for the Python server to wake up. Only `/api` runs Python.
+- **Link preview card:** a shared link (WhatsApp, Instagram, X) shows the LATCHA logo and three cups (`public/og.jpg`).
 - **The site never breaks if the backend is down.** It starts with the built-in menu, then swaps in the database menu when the API answers.
 
 <br>
@@ -327,7 +330,7 @@ Admin → **Dashboard** shows the last 1, 7, 30 or 90 days. Everything is counte
 flowchart LR
   B([🌐 Browser]) --> W["/ the website<br/>public/index.html"]
   B --> A["/api FastAPI + SQLAlchemy<br/>app/"]
-  B --> O["/admin.html owner screen"]
+  B --> O["/admin.html owner desk<br/>Next.js + React (web/)"]
   A --> D[("🗄 Neon PostgreSQL<br/>menu_items · orders · order_lines<br/>reviews · outlets · sold-out<br/>customers · point_tx · settings")]
   A --> R["💳 Razorpay<br/>(live mode only)"]
   R -. signed webhook .-> A
@@ -444,14 +447,17 @@ The value must be one unbroken line with no quotes or spaces. `JWT_SECRET` must 
    git commit -m "Update LATCHA"
    git push
    ```
-2. **Vercel:** Add New → Project → import the repo. Leave **Framework Preset** on **FastAPI** (or auto-detected) and Build/Output empty.
+2. **Vercel:** Add New → Project → import the repo. `vercel.json` does the rest: it builds three parts in one project (Vercel Services) and sends each address to the right one:
+   - `/api/...` → the Python backend (`app/`)
+   - `/admin.html` and `/_next/...` → the Next.js owner desk (`web/`)
+   - everything else → the plain files in `public/`
 3. Before the first deploy add the environment variables from the table above.
 4. Deploy, then check in this order:
    - `/api/health` shows `{"ok": true}`
    - `/` shows the site and the menu loads
    - `/admin.html` lets you log in
 
-Neon's free plan sleeps after 5 minutes idle, so the first request after a quiet spell is slower. The menu is cached for a minute so most visitors never feel it. After a deploy, press `Ctrl + Shift + R` to skip the browser's old copy.
+Neon's free plan sleeps after 5 minutes idle, so the first API request after a quiet spell is slower. The page itself never waits (it is a plain file), and the menu is cached for a minute so most visitors never feel it. After a deploy, press `Ctrl + Shift + R` to skip the browser's old copy.
 
 <br>
 
@@ -460,12 +466,15 @@ Neon's free plan sleeps after 5 minutes idle, so the first request after a quiet
 ```
 public/                 the website, served at / (straight from Vercel's network)
 ├── index.html          the whole site (HTML, CSS, JavaScript): quiz, Fam and Latcha Club included
-├── admin.html          owner screen: orders, dashboard, reviews, menu, outlets, loyalty, alert button
+├── og.jpg              the link preview card
 ├── manifest.webmanifest, admin.webmanifest, sw.js, icons/   install-on-phone files
 ├── favicon.ico, favicon-*.png, apple-touch-icon.png
 └── assets/             pictures and videos, plus vendor/ (lenis and model-viewer)
+web/                    the owner desk at /admin.html: Next.js + React + TypeScript
+├── app/admin.html/     the desk and its tabs (orders, dashboard, reviews, menu, outlets, loyalty)
+└── lib/api/            typed API client, generated from the backend's API description
 app/                    the backend
-├── main.py             starts the app, serves the site, security headers
+├── main.py             starts the app, serves public/ locally, security headers
 ├── routes.py           all API endpoints
 ├── models.py           database tables
 ├── schemas.py          what each request and reply looks like
@@ -481,10 +490,11 @@ scripts/
 ├── init_db.py          create tables, load the 33 menu items
 ├── make_admin_hash.py  make the owner password hash
 └── menu_seed.json      the menu data
-tests/                  152 automated tests
+tests/                  173 automated tests
 ├── test_api.py, test_dashboard.py, test_loyalty.py, test_features.py, test_tracking.py   API tests
 └── e2e/                browser tests (Playwright) on a throw-away database
 .github/workflows/      runs the tests on every push
+vercel.json             how Vercel builds and routes the three parts, and the security headers
 index.py                the file Vercel looks for (loads app/main.py)
 requirements.txt        Python packages (requirements-dev.txt adds test tools)
 .env.example            the settings you need (copy to .env)
@@ -500,7 +510,7 @@ speed-changes.patch     the speed edits only, so they can be undone on their own
 |---|---|
 | API tests: orders, outlets, payments, Fam, Club accounts and points, tracking, reviews, login, dashboard, limits | Pass |
 | Browser tests (Playwright): menu, ordering, Club sign-up and points, outlet and sold-out rules, UPI demo pay, Fam card and free drink, quiz, tracking, reviews, owner login, live orders, dashboard | Pass |
-| Run on every push by GitHub Actions (`api` and `e2e` jobs) | Set up. Check the green tick on GitHub |
+| Run on every push by GitHub Actions (`api`, `postgres`, `web` and `e2e` jobs; the browser tests go through the Next.js build) | Set up. Check the green tick on GitHub |
 | Live Vercel deploy and Neon connection | Pass (`/api/health`, site and `/admin.html` load) |
 | Real Razorpay payment | **Not tested.** Demo mode only until keys are added |
 | Safari, iPhone and Android | Tried by the site owner on real devices before the newest features |
