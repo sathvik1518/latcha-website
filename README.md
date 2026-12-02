@@ -1,26 +1,35 @@
 <div align="center">
 
-<img src="public/assets/logo.png" alt="LATCHA logo" width="150">
+<img src="docs/readme/banner.svg" alt="LATCHA: matcha, soft serve and floats. Whisked slow, sipped soft." width="100%">
 
-# LATCHA
 
 ### A matcha café website that moves, swirls and actually runs the shop.
 One scroll to fall in love. One form to order. One desk to run it all.
 
-*Whisked slow. Sipped soft.* 🍵
 
 <br>
 
-![HTML5](https://img.shields.io/badge/Frontend-HTML_CSS_JS-e58aa6?style=for-the-badge)
+![Shop](https://img.shields.io/badge/Shop-HTML_CSS_JS-e58aa6?style=for-the-badge&logo=html5&logoColor=white)
+![Owner desk](https://img.shields.io/badge/Owner_desk-Next.js_·_React_·_TypeScript-4a2433?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-5b8a1f?style=for-the-badge&logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Database-Neon_PostgreSQL-b5456a?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-4a2433?style=for-the-badge&logo=vercel&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-152_passing-5b8a1f?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-173_passing-5b8a1f?style=for-the-badge&logo=pytest&logoColor=white)
 ![PWA](https://img.shields.io/badge/Installable-PWA-e58aa6?style=for-the-badge)
 
 <br>
 
 <img src="docs/preview-desktop.jpg" alt="LATCHA website on desktop" width="100%">
+
+<table>
+<tr>
+<td align="center" width="20%"><h3>⚡ 0.35 s</h3><sub>until the page shows</sub></td>
+<td align="center" width="20%"><h3>🍵 33</h3><sub>dishes on the menu</sub></td>
+<td align="center" width="20%"><h3>🍒 13</h3><sub>floating 3D models</sub></td>
+<td align="center" width="20%"><h3>🧪 173</h3><sub>tests on every push</sub></td>
+<td align="center" width="20%"><h3>📱 1 tap</h3><sub>to install as an app</sub></td>
+</tr>
+</table>
 
 <br>
 
@@ -35,7 +44,8 @@ One scroll to fall in love. One form to order. One desk to run it all.
 
 </div>
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🌸 The idea
 
@@ -49,7 +59,8 @@ Most café sites are a menu in a PDF and a phone number. LATCHA is two products 
 
 No framework on the front. A small FastAPI server behind it. One database. Everything installable on a phone.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🍃 A day with LATCHA
 
@@ -59,7 +70,8 @@ No framework on the front. A small FastAPI server behind it. One database. Every
 | 🌤 Afternoon | Picks an outlet, taps **Use my points** for ₹50 off, pays by UPI, gets an order number and a tracking link | A phone buzzes on Telegram. The order lands in the **New** lane. One tap: **Confirm order** |
 | 🌙 Evening | Watches **Received → Making → On the way → Delivered** update by itself | **Send out for delivery**, then **Mark delivered**. Checks the **Dashboard** and downloads the day as CSV |
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🛍 The customer side
 
@@ -90,7 +102,8 @@ No framework on the front. A small FastAPI server behind it. One database. Every
 </p>
 <p align="center"><sub>Left to right: live tracking, the Club window, the matcha quiz. Preview pictures show the page before the 3D cherries load; on the live site they are real 3D cherries.</sub></p>
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🧑‍🍳 The owner side
 
@@ -117,7 +130,8 @@ No framework on the front. A small FastAPI server behind it. One database. Every
 </p>
 <p align="center"><sub>Owner desk with sample data: the login door, the live order board and the dashboard.</sub></p>
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🛡 Built to be trusted
 
@@ -129,7 +143,8 @@ No framework on the front. A small FastAPI server behind it. One database. Every
 - **Locked-down pages:** a Content-Security-Policy lets the pages load only from the services they use (the 3D models, Google's 3D decoder, Razorpay), and no other site can show LATCHA inside a frame.
 - **Tests:** 173 automatic tests (120 API, 53 real-browser) run on every push, on a throw-away database. They never touch the live site.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## ⚡ Run it in 60 seconds
 
@@ -145,9 +160,13 @@ Open **http://localhost:8000**. No database account needed: it uses a small loca
 
 Run the tests any time: `python -m pytest -q` (browser tests need `playwright install chromium` once).
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## ✨ Features in detail
+
+<details>
+<summary><b>🍵 Open the full tour: Club, alerts, outlets, payments, Fam, quiz, owner screens, tracking, dashboard</b></summary>
 
 ### 🍵 Latcha Club: accounts and points
 
@@ -304,7 +323,9 @@ Admin → **Dashboard** shows the last 1, 7, 30 or 90 days. Everything is counte
 - It reads at most the last 90 days of orders, which is fine for a few thousand orders. If LATCHA grows far beyond that, move the sums into the database.
 - The screenshot uses sample data, not real sales.
 
-<br>
+</details>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🎨 Design and speed
 
@@ -322,7 +343,8 @@ Admin → **Dashboard** shows the last 1, 7, 30 or 90 days. Everything is counte
 - **Link preview card:** a shared link (WhatsApp, Instagram, X) shows the LATCHA logo and three cups (`public/og.jpg`).
 - **The site never breaks if the backend is down.** It starts with the built-in menu, then swaps in the database menu when the API answers.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🧱 How the pieces fit
 
@@ -337,9 +359,13 @@ flowchart LR
   O --> A
 ```
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🔌 The API
+
+<details>
+<summary><b>🔌 Open the full list of endpoints</b></summary>
 
 Try everything in the browser at **`/docs`** on your own computer (set `API_DOCS=true` in your local `.env`). It is switched off on the live site.
 
@@ -399,7 +425,9 @@ Try everything in the browser at **`/docs`** on your own computer (set `API_DOCS
 - Reviews stay hidden until approved. A hidden field catches simple spam bots. Review and order text is shown as plain text, so nobody can inject code.
 - Database rules (rating 1 to 5, sweetness 0 to 5, quantity 1 to 20) are enforced in the database too.
 
-<br>
+</details>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🗄 Connect Neon (the real database)
 
@@ -425,7 +453,8 @@ Try everything in the browser at **`/docs`** on your own computer (set `API_DOCS
 
 4. Create the tables and load the menu: `python scripts/init_db.py` (safe to run twice).
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🔑 Change the owner username or password
 
@@ -437,7 +466,8 @@ The owner login lives in `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH`. There is no
 
 The value must be one unbroken line with no quotes or spaces. `JWT_SECRET` must also be set, or owner login and Club accounts both fail. Never share these values or screenshot your `.env`.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🌐 Put it online with Vercel
 
@@ -459,9 +489,13 @@ The value must be one unbroken line with no quotes or spaces. `JWT_SECRET` must 
 
 Neon's free plan sleeps after 5 minutes idle, so the first API request after a quiet spell is slower. The page itself never waits (it is a plain file), and the menu is cached for a minute so most visitors never feel it. After a deploy, press `Ctrl + Shift + R` to skip the browser's old copy.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 🗂 What is in the folder
+
+<details>
+<summary><b>🗂 Open the folder map</b></summary>
 
 ```
 public/                 the website, served at / (straight from Vercel's network)
@@ -502,7 +536,9 @@ docs/, tools/           README pictures, and a macOS cut-out helper
 speed-changes.patch     the speed edits only, so they can be undone on their own
 ```
 
-<br>
+</details>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## ✅ How it was tested
 
@@ -518,7 +554,8 @@ speed-changes.patch     the speed edits only, so they can be undone on their own
 
 The tests check behaviour, not looks. After each change, check colours, sizes and pictures by eye on a laptop and a phone.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## 📝 Before launch
 
@@ -535,7 +572,8 @@ The tests check behaviour, not looks. After each change, check colours, sizes an
 - [ ] **Page weight.** The pour video is about 4 MB and the 3D cherries come from another server. Test on mobile data.
 - [ ] **New dishes need a picture.** Add `public/assets/menu/<category>-<number>.webp`, where the number matches the dish's `position`.
 
-<br>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="70%"></p>
 
 ## ⚖️ Content and rights
 
