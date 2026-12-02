@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 40" width="1200" height="40" role="img" aria-label="">
+<path d="M0 20 C100 6 200 34 300 20 S500 6 600 20 800 34 900 20 1100 6 1200 20" fill="none" stroke="#f6bfd0" stroke-width="3" stroke-linecap="round"/>
+<g fill="#e58aa6"><circle cx="600" cy="20" r="6"/><circle cx="576" cy="20" r="3" opacity=".6"/><circle cx="624" cy="20" r="3" opacity=".6"/></g>
+<path transform="translate(600 20) scale(.55)" d="M0-14C2-4 4-2 14 0 4 2 2 4 0 14-2 4-4 2-14 0-4-2-2-4 0-14Z" fill="#fff"/>
+</svg>
