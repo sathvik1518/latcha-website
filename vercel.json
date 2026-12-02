@@ -1,5 +1,7 @@
 {
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "services": {
     "owner_desk": {
       "root": "web"
@@ -7,18 +9,58 @@
     "site": {
       "root": ".",
       "entrypoint": "index:app"
+    },
+    "shop": {
+      "root": "public"
     }
   },
   "rewrites": [
-    { "source": "/admin.html", "destination": { "service": "owner_desk" } },
-    { "source": "/_next/(.*)", "destination": { "service": "owner_desk" } },
-    { "source": "/(.*)", "destination": { "service": "site" } }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "site"
+      }
+    },
+    {
+      "source": "/admin.html",
+      "destination": {
+        "service": "owner_desk"
+      }
+    },
+    {
+      "source": "/_next/(.*)",
+      "destination": {
+        "service": "owner_desk"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "shop"
+      }
+    }
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     }
   ]

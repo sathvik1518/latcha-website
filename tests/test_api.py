@@ -176,7 +176,7 @@ def test_cache_headers(c):
 def test_site_file_types(c):
     for path, kind in (("/assets/cup-ube.webp", "image/webp"), ("/manifest.webmanifest", "application/manifest+json")):
         assert c.get(path).headers["content-type"] == kind, path
-    font = next((pathlib.Path(__file__).parents[1] / "site/assets/fonts").glob("*.woff2")).name
+    font = next((pathlib.Path(__file__).parents[1] / "public/assets/fonts").glob("*.woff2")).name
     assert c.get(f"/assets/fonts/{font}").headers["content-type"] == "font/woff2"
 
 

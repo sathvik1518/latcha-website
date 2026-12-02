@@ -1,6 +1,6 @@
 "use client";
 // The owner desk's Menu tab, as a typed React component. Same cards, switches, price box, edit form and texts as the old page
-// ( in the old page site/admin.html, removed 2026-12-01).
+// (menuCard, priceBox, menuCats and mfilter in the old page, site/admin.html, removed 2026-12-01).
 // The search box (#msearch) and the group chips' row (#mcats) sit above the list, in the frame (OwnerDesk.tsx):
 // the frame passes what is typed, and we draw the chips into that row.
 import { useEffect, useRef, useState } from "react";
