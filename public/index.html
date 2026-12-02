@@ -1434,13 +1434,13 @@ var power2In=function(t){return t*t*t},backOut=function(o){return function(t){re
 var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 function tw(obj,to,dur,ease){return new Promise(function(res){var from={},k,t0=performance.now();for(k in to)from[k]=obj[k];
   (function step(now){var p=Math.min(1,(now-t0)/dur),e=ease(p);for(k in to)obj[k]=from[k]+(to[k]-from[k])*e;if(p<1)requestAnimationFrame(step);else res()})(t0)})}
-/* device tilt for phones (gyroscope as a cursor, idle sway as the fallback) */
-var tl={on:matchMedia("(pointer:coarse)").matches&&!reduce,has:false,base:null,raw:{x:0,y:0},out:{x:0,y:0},c:0,asked:false};
+/* device tilt for phones (gyroscope as a cursor, idle sway as the fallback). Never asks for motion access:
+   iPhones, which only send tilt after a permission pop-up, get the idle sway */
+var tl={on:matchMedia("(pointer:coarse)").matches&&!reduce,has:false,base:null,raw:{x:0,y:0},out:{x:0,y:0},c:0};
 function clampT(v){return Math.max(-1,Math.min(1,v))}
 if(tl.on){addEventListener("deviceorientation",function(e){if(e.beta==null||e.gamma==null)return;tl.has=true;var b=e.beta,g=e.gamma,a=(screen.orientation&&screen.orientation.angle)||0;if(a===90){var z=b;b=g;g=-z}else if(a===-90||a===270){var z2=b;b=-g;g=z2}
     if(!tl.base)tl.base={b:b,g:g};tl.base.b+=(b-tl.base.b)*.01;tl.base.g+=(g-tl.base.g)*.01;tl.raw={x:clampT((g-tl.base.g)/22),y:clampT((b-tl.base.b)/22)}},{passive:true});
-  var askTilt=function(){if(tl.asked||!window.DeviceOrientationEvent||typeof DeviceOrientationEvent.requestPermission!=="function")return;tl.asked=true;DeviceOrientationEvent.requestPermission().catch(function(){tl.asked=false})};
-  document.addEventListener("touchend",askTilt,{passive:true});document.addEventListener("click",askTilt)}
+}
 function readTilt(dt){tl.c+=dt;var tx,ty;if(tl.has){tx=tl.raw.x;ty=tl.raw.y}else{tx=.35*Math.sin(tl.c*.37);ty=.35*Math.sin(tl.c*.29+1.3)}var k=1-Math.exp(-6*dt);tl.out.x+=(tx-tl.out.x)*k;tl.out.y+=(ty-tl.out.y)*k;return tl.out}
 /* rising glass bubbles (canvas, one every 400 ms, 10-30 px, 4-10 s) */
 var bctx=hcv.getContext("2d"),bsprite=document.createElement("canvas"),bubs=[],bSince=0,bW=0,bH=0,bD=0;
