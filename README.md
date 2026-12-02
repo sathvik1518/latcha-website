@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/assets/logo.png" alt="LATCHA logo" width="150">
+<img src="public/assets/logo.png" alt="LATCHA logo" width="150">
 
 # LATCHA
 
@@ -198,7 +198,7 @@ If the two values are empty it simply does nothing. A Telegram failure never sto
 
 ### 📱 Install LATCHA on a phone
 
-`manifest.webmanifest`, `sw.js` and the icons in `site/icons/` make the site installable. On Android and desktop Chrome or Edge the burger menu shows **📲 Install the LATCHA app**. On iPhone, the button explains: Share → **Add to Home Screen**. The owner desk has its own manifest, so it can be installed too. The service worker never touches `/api`, so orders and points are always live; offline it shows the last saved home page.
+`manifest.webmanifest`, `sw.js` and the icons in `public/icons/` make the site installable. On Android and desktop Chrome or Edge the burger menu shows **📲 Install the LATCHA app**. On iPhone, the button explains: Share → **Add to Home Screen**. The owner desk has its own manifest, so it can be installed too. The service worker never touches `/api`, so orders and points are always live; offline it shows the last saved home page.
 
 ### 📍 Outlets
 
@@ -313,7 +313,7 @@ Admin → **Dashboard** shows the last 1, 7, 30 or 90 days. Everything is counte
 - **Menu:** the burger button opens a rounded card with every section, the Club button and Order.
 - **Phone inputs:** all inputs are 16px so iPhone Safari does not zoom in and push the page sideways.
 - **Chat helper:** called **LATCHI** everywhere. It answers menu questions and opens the order form.
-- **Smooth scroll:** Lenis (`site/assets/vendor/lenis.min.js`).
+- **Smooth scroll:** Lenis (`public/assets/vendor/lenis.min.js`).
 - **3D cherries and leaves:** Google's `model-viewer`. The 3D files load from the internet; flat pictures show until they arrive.
 - **Speed:** 3D objects start one at a time, lower pictures load as you scroll near them, the scroll story only redraws while visible. `speed-changes.patch` holds only these edits so you can undo them with `git apply -R speed-changes.patch`.
 - **Pictures:** phone photos are stored upright. Rotate a phone photo properly before saving it as WebP, or it can show sideways.
@@ -325,7 +325,7 @@ Admin → **Dashboard** shows the last 1, 7, 30 or 90 days. Everything is counte
 
 ```mermaid
 flowchart LR
-  B([🌐 Browser]) --> W["/ the website<br/>site/index.html"]
+  B([🌐 Browser]) --> W["/ the website<br/>public/index.html"]
   B --> A["/api FastAPI + SQLAlchemy<br/>app/"]
   B --> O["/admin.html owner screen"]
   A --> D[("🗄 Neon PostgreSQL<br/>menu_items · orders · order_lines<br/>reviews · outlets · sold-out<br/>customers · point_tx · settings")]
@@ -458,7 +458,7 @@ Neon's free plan sleeps after 5 minutes idle, so the first request after a quiet
 ## 🗂 What is in the folder
 
 ```
-site/                   the website, served at /
+public/                 the website, served at / (straight from Vercel's network)
 ├── index.html          the whole site (HTML, CSS, JavaScript): quiz, Fam and Latcha Club included
 ├── admin.html          owner screen: orders, dashboard, reviews, menu, outlets, loyalty, alert button
 ├── manifest.webmanifest, admin.webmanifest, sw.js, icons/   install-on-phone files
@@ -523,7 +523,7 @@ The tests check behaviour, not looks. After each change, check colours, sizes an
 - [ ] **Menu spelling.** "Caramel Toffe" is probably "Caramel Toffee".
 - [ ] **Photos.** Most pictures are AI-generated stand-ins. Replace them with LATCHA's own.
 - [ ] **Page weight.** The pour video is about 4 MB and the 3D cherries come from another server. Test on mobile data.
-- [ ] **New dishes need a picture.** Add `site/assets/menu/<category>-<number>.webp`, where the number matches the dish's `position`.
+- [ ] **New dishes need a picture.** Add `public/assets/menu/<category>-<number>.webp`, where the number matches the dish's `position`.
 
 <br>
 

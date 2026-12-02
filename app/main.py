@@ -62,9 +62,10 @@ def health():
 for ext, kind in ((".webp", "image/webp"), (".woff2", "font/woff2"), (".webmanifest", "application/manifest+json")):
     mimetypes.add_type(kind, ext)
 
-# The website. API routes above win; anything else is looked up in site/.
+# The website. API routes above win; anything else is looked up in public/
+# (on Vercel those files never reach this app: Vercel serves public/ itself, from its own network).
 # Unknown paths reach the app and return a normal 404.
-SITE = pathlib.Path(__file__).resolve().parents[1] / "site"
+SITE = pathlib.Path(__file__).resolve().parents[1] / "public"
 if SITE.is_dir():
-    # relative "site" (from the project root) is the form Vercel's docs use; absolute is the fallback
-    app.frontend("/", directory="site" if os.path.isdir("site") else SITE, fallback=None)
+    # relative "public" (from the project root) is the form Vercel's docs use; absolute is the fallback
+    app.frontend("/", directory="public" if os.path.isdir("public") else SITE, fallback=None)

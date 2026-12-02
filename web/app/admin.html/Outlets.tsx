@@ -1,6 +1,6 @@
 "use client";
 // The owner desk's Outlets tab, as a typed React component. Same cards, switches, fields and texts as the old page
-// ( in the old page site/admin.html, removed 2026-12-01).
+// (outletCard in the old page, site/admin.html, removed 2026-12-01).
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";

@@ -93,7 +93,7 @@ Under the **no-regression rule**, every change here must leave the look and the 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 7.1 | Page language and meta description | ✅ | `lang="en"`, description present. |
-| 7.0 | Demo kept out of Google (`noindex`) | ✅ (in code, branch `demo-hardening`) | Remove the tag in `site/index.html` at the real launch. The owner page was already `noindex`. |
+| 7.0 | Demo kept out of Google (`noindex`) | ✅ (in code, branch `demo-hardening`) | Remove the tag in `public/index.html` at the real launch. The owner page was already `noindex`. |
 | 7.2 | `robots.txt` and `sitemap.xml` | ❌ (real launch) | Both return 404. Not useful while the site is `noindex`. |
 | 7.3 | Open Graph tags (the preview card when the link is shared on WhatsApp) | ❌ | Invisible on the site itself. |
 | 7.4 | Google business listing / local-business data on the page | ❌ 🟡 | Needs the outlet addresses and opening hours confirmed. |

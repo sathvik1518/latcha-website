@@ -1,6 +1,6 @@
 "use client";
 // The owner desk's Reviews tab, as a typed React component. Same cards, texts and buttons as the old page
-// ( in the old page site/admin.html, removed 2026-12-01).
+// (reviewCard in the old page, site/admin.html, removed 2026-12-01).
 // Approve and Delete then call the old load(), as before, so the tab redraws the old way.
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";

@@ -40,5 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# generated from ../site/index.html by scripts/import-legacy.mjs
+# generated from ../public/index.html by scripts/import-legacy.mjs
 /app/admin.html/fonts.css
