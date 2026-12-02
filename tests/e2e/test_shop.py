@@ -60,6 +60,26 @@ def test_phone_sees_order_button_on_first_screen(page: Page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")      # no sideways scroll
 
 
+def test_iphone_is_never_asked_for_motion_access(browser, base_url):
+    # an iPhone-like touch phone that would show Safari's "Access Motion and Orientation" pop-up if asked
+    ctx = browser.new_context(base_url=base_url, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    ctx.add_init_script("""window.__asked = 0;
+      window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {};
+      DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve("granted"); };
+      if (window.DeviceMotionEvent) DeviceMotionEvent.requestPermission = DeviceOrientationEvent.requestPermission;""")
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto("/")
+    for _ in range(3):
+        page.tap("body", position={"x": 195, "y": 600})
+    page.locator("#orderbtn").tap()
+    page.wait_for_timeout(500)
+    assert page.evaluate("window.__asked") == 0
+    assert not errors, errors
+    ctx.close()
+
+
 def test_plus_and_minus_buttons(page: Page):
     page.goto("/")
     card = page.locator(".item:has(.add)").nth(1)
