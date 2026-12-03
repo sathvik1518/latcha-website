@@ -101,6 +101,22 @@ def test_plus_and_minus_buttons(page: Page):
     expect(page.locator("#orderbtn")).to_have_text("Order")
 
 
+def test_closed_outlet_says_why_on_the_order_button(page: Page):
+    """On a phone the outlet status is scrolled out of view, so the faded button itself gives the reason."""
+    def closed(route):
+        outlets = route.fetch().json()
+        for o in outlets:
+            o["can_order"], o["status"] = False, "Closed now · opens 11:00 AM"
+        route.fulfill(json=outlets)
+    page.route("**/api/outlets", closed)
+    page.goto("/")
+    page.locator(".item .add").first.click()
+    page.locator("#orderbtn").dispatch_event("click")
+    btn = page.locator("#osub")
+    expect(btn).to_have_text("Closed now · opens 11:00 AM")
+    expect(btn).to_be_disabled()
+
+
 def test_customer_order_and_review_then_owner_approves(page: Page, context, admin_password):
     customer = unique("E2E Customer")
     reviewer = unique("E2E Reviewer")
