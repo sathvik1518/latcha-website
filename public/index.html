@@ -1611,7 +1611,8 @@ function famDisc(){if(!famCard||!famCard.rewards_available||!$("#famuse").checke
 function ordSum(){var n=0,ids=Object.keys(cart);ids.forEach(function(i){n+=cart[i]});var t=cartMoney(),d=famDisc(),pd=ptsDisc(),dd=d+pd,fin=t!=null?t-dd:null,free=n&&dd>0&&fin===0,can=PAYMODE!=="off"&&t!=null&&fin>0;
   $("#osum").textContent=n?n+" item"+(n>1?"s":"")+" selected"+(t!=null&&(PAYMODE!=="off"||dd)?(dd&&PAYMODE!=="off"?" · ₹"+fin+" ("+(d?"Fam −₹"+d:"")+(d&&pd?", ":"")+(pd?"points −₹"+pd:"")+")":dd?(pd?" · points applied":" · free drink applied"):" · ₹"+t):""):"Nothing selected yet";
   $("#paychoice").hidden=!can;if(can)$("#paytot").textContent="₹"+fin+(PAYMODE==="demo"?" · demo, no real money":"");
-  $("#osub").textContent=free?"Place my free order":can&&payChoice()==="upi"?"Pay ₹"+fin+" with UPI":"Send order request";
+  var shut=n&&!canOrderNow()&&curOutlet();/* say why the button is off: on phones the outlet status is scrolled out of view */
+  $("#osub").textContent=shut?shut.status:free?"Place my free order":can&&payChoice()==="upi"?"Pay ₹"+fin+" with UPI":"Send order request";
   $("#ordsmall").textContent=PAYMODE==="demo"?"Demo shop · orders are not real and won't be delivered":PAYMODE!=="off"?"Pay by UPI or at delivery · LATCHA calls to confirm":"LATCHA calls to confirm · no payment here";
   $("#osub").disabled=!n||!canOrderNow();updLoyal()}
 $("#paychoice").addEventListener("change",ordSum);
